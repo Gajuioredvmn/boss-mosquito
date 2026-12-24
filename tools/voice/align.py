@@ -112,7 +112,7 @@ def run(Q,H,it=4,log=print):   # Q=[(id,人,詞)]；每個人自己練一組聲�
             log(f'{k} 第{r+1}輪 平均吻合 {np.mean(sc):.2f}',flush=True)
     return out
 if __name__=='__main__':
-    H=json.load(open('heard.json')); from pack import best,cand; from lines import S
+    H=json.load(open('heard.json')); from pack import best,cand; from script import S
     ks=sys.argv[1].split(',') if len(sys.argv)>1 else list(S); Q=[]
     for k in ks:
         for x in S[k]:

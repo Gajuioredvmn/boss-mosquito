@@ -14,17 +14,20 @@ F={
 ('bus','mm'):'''eye huff|huff gloat|smug diva|mad tsk|mad diva|huff ask|eye ask|wow sigh|eye gloat|mad huff|smug gloat|eye mad|tsk grum|sigh huff|huff sigh|lect gloat|gos gloat|eye mad''',
 ('sing','mm'):'''eye mad lect|huff smug|diva eek|eye mad|diva smug gloat|eye smug|wow smug|sigh huff|sing gloat|diva gloat|diva sigh|mad huff|lect ask|eye mad|sigh diva smug|gos gloat|lect lect diva sigh|sing diva''',
 ('aunt','mm'):'''wow huff|sigh gos|wow gos|wow tsk|eye ask|lect sigh|huff lect|sigh smug|gloat nosy|mad sigh|nosy gloat|huff gos|gos wow|gos wow gos|eye huff|wow tsk|tsk gloat|smug gloat'''}
-NM=['lau','snr','sigh','yawn','sing','cough','tsk','ask','wow','mad','go','gloat','smug','eye','ow','eek','sad','aside','gos','grum','mock','lect','hype','bark','huff','diva','nosy','doze']
+NM=['lau','snr','sigh','yawn','sing','cough','tsk','ask','wow','mad','go','gloat','smug','eye','ow','eek','sad','aside','gos','grum','mock','lect','hype','bark','huff','diva','nosy','doze','oops','soft']
 import re
 parts=lambda t:[p for p in re.findall('（.）|[^，。！？（]+[，。！？—～]*',t.replace('|','')) if re.search('[\u4e00-\u9fff]',p)]
 def table():
-    from lines import S
+    from script import S
     T={}
     for (k,c),v in F.items():
         X=[x for x in S[k] if x['c']==c]; V=v.split('|'); assert len(X)==len(V),(k,c,len(X),len(V))
         for x,q in zip(X,V):
             q=q.split(); n=len(parts(x['t'])); assert all(z in NM for z in q),q
             if len(q)>n: print('多了',k,x['tag'],x['t'],q,n)
-            T[k,x['tag']]=''.join(chr(97+NM.index(z)) if NM.index(z)<26 else 'AB'[NM.index(z)-26] for z in q)
+            T[k,x['tag']]=''.join(chr(97+NM.index(z)) if NM.index(z)<26 else 'ABCDEFGH'[NM.index(z)-26] for z in q)
+    from script import SL      # 說溜嘴：三段各一種，段裡每一小段都一樣
+    for k,(Q,_) in SL.items():
+        for n,(a,b,c,z) in enumerate(Q,1): T[k,f'sl{n}']=''.join((chr(97+NM.index(e)) if NM.index(e)<26 else 'ABCDEFGH'[NM.index(e)-26])*len(parts(t)) for t,e in zip((a,b,c),z.split()))
     return T
 if __name__=='__main__': t=table(); print(len(t),list(t.items())[:3])

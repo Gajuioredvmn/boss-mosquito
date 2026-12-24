@@ -1,0 +1,16 @@
+{
+  "name": "老闆有蚊子",
+  "short_name": "老闆有蚊子",
+  "description": "蚊子停在別人臉上吸血，手一揮就打下去。",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1b2140",
+  "theme_color": "#1b2140",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512m.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

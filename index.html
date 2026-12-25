@@ -108,6 +108,10 @@ const KDU={f:.5,t:.85},KV=m=>m.k==='f'?1.3:m.k==='t'?.36:m.k==='d'?(m.sh?.9:.45)
  // 小黑蚊：四隻排一排停在同一邊臉頰；i＝第幾隻，a＝排的方向，畫面照這個擺
  swarm=S=>{const u=S.mos.filter(m=>!m.dead&&m.st!=='away').map(m=>m.sp),L=[0,1].filter(k=>!u.includes(k));if(!L.length){kAdd(S,'f');return}const sp=L[ri(L.length)],g=S.id+1,a=ri(3),t=rr(.75,1.1);S.last=sp;for(let i=0;i<4;i++)add(S,'t',{sp,ft:t+i*.06,x:{g,i,a}})},
  kAdd=(S,k,ft)=>{if(k==='t')swarm(S);else if(k==='b'){add(S,'b',{ft:.7,sp:lowSp(S),x:{ln:rr(2.3,3.1)}});rnd()<.4?kAdd(S,'f',1.05):add(S,'n',{ft:1.05});if(S.ph>1)add(S,'j',{ft:1.5})}else if(k==='f'||k==='d')add(S,k,{ft,sp:lowSp(S)});else add(S,k)};
+// ——— 閃過之後的空檔：他清醒了也不能馬上出手。要等臉上有打得到的肥蚊子累積滿 GN 秒，或你已經把臉上打乾淨 ———
+// 你正在打就再多給一點，不會打到一半被打斷；最多等 6.5 秒，一直不打他還是會來
+const GN=S=>lp([1.5,1.4,1.3,1.25,1.2,1.15,1.1],S.ht),gOn=S=>{S.gd=1;S.go=S.gt=S.gh=0},gFat=(S,m)=>!m.dead&&m.k!=='b'&&!cov(S,m)&&(m.st==='full'||m.st==='sham'||m.st==='suck'&&m.fat>.5),gFace=S=>S.mos.some(m=>!m.dead&&m.k!=='b'&&!['fly','away','dodge'].includes(m.st)),
+ gStep=(S,dt)=>{if(!S.gd)return;S.gt+=dt;if(!(S.pk>0)&&S.bs!=='on'&&!(S.stg>0)&&S.mos.some(m=>gFat(S,m)))S.go+=dt;if(S.go>=GN(S)||S.gh&&!gFace(S)||S.gt>6.5)S.gd=0;else S.at=Math.max(S.at,.35)};
 function add(S,k,o={}){const m={id:++S.id,k,sp:o.sp??free(S),st:'fly',t:0,ft:o.ft??rr(.8,1.25),fat:0,sd:rnd()*9,free:!!o.free,...(k==='f'?{lv:rr(.8,.98)}:0),...o.x};S.mos.push(m);S.ev.push(['buzz',m]);return m}
 function spawn(S){if(!S.q.length){const p=[...S.C.p[S.ph]];S.q=S.ph?p.sort(()=>rnd()-.5):p}const k=S.q.shift();
  if(k==='2'||k==='3'){for(let i=0;i<+k;i++)add(S,i&1&&S.ph>1&&S.c!=='zz'?'j':'n',{ft:.8+i*.35});return}kAdd(S,k)}
@@ -115,7 +119,7 @@ const DUR=S=>S.C.dur[S.ph];
 // 牠肚子裡有多少血，打下去就掉多少（滿血 100）：剛停下來不到 1，吸飽是 10
 const DMG=f=>.9+9*f*f;
 // 加成：鄰居喘氣時 1.6 倍，大媽煞車往前撲時 1.8 倍
-const TK=[1,.85,.72],MUL=S=>(S.bs==='wk'?1.6:S.bs==='brk'?1.8:1)*TK[S.ph]*(S.c==='top'&&!S.fm?1.45:1)*(S.st==='qk'&&QN[S.c]?2.2:1),DV=(S,m)=>DMG(m.fat)*MUL(S)*(m.free?.6:1)*KV(m),HOLD=S=>S.bs==='bell'||S.bs==='brk';
+const TK=[.9,.78,.66],MUL=S=>(S.bs==='wk'?1.6:S.bs==='brk'?1.8:1)*TK[S.ph]*(S.c==='top'&&!S.fm?1.45:1)*(S.st==='qk'&&QN[S.c]?2.2:1),DV=(S,m)=>DMG(m.fat)*MUL(S)*(m.free?.48:1)*KV(m),HOLD=S=>S.bs==='bell'||S.bs==='brk';
 const canHit=(S,m)=>m.free||m.st==='sham'||m.st==='suck'||m.st==='full'||m.st==='away'||(S.ph===0&&m.st==='land')||(S.bs==='brk'&&(m.st==='look'||m.st==='land'));
 function wind(S,d=.4,n=1){S.prov=0;S.pk=0;S.chain=Math.min(3,n+S.C.ch);S.mk='0';S.st='angry';S.tm=d;S.side=rnd()<.5?-1:1}
 // 揮掌：ids=手經過的蚊子
@@ -123,7 +127,7 @@ const cov=(S,m)=>S.sh&&S.st==='talk'&&m.k!=='K'&&Math.abs(sPos(S.c,m.sp)[0])>.3&
 function slap(S,ids,pw){if(S.stg>0){S.ev.push(['numb']);return 'numb'}if(S.st==='qk'){const r_=qSlap(S,ids);if(r_)return r_;S.qk&&S.qk.n++}if(S.bs==='on'&&S.st==='talk'){S.combo=0;S.mos.forEach(m=>{if(m.k!=='K'){m.st='away';m.t=0}});S.ev.push(['blown']);return 'blown'}if(S.pk>0&&S.st==='talk'){S.n.bad++;S.ev.push(['duck']);wind(S,.35,1);S.prov=1;return 'duck'}let T=S.mos.filter(m=>ids.includes(m.id)&&!m.dead&&m.st!=='hide');if(T.length&&T.every(m=>cov(S,m))){S.sN--;T.forEach(m=>{m.st='away';m.t=0});if(S.sN<=0){S.sh=0;S.ev.push(['break']);wind(S,.75,1)}else S.ev.push(['shield']);return 'shield'}T=T.filter(m=>!cov(S,m));{const bz=T.filter(m=>m.k==='b'&&m.st==='bee');T=T.filter(m=>m.k!=='b');if(bz.length){S.stg=1.6;S.combo=0;S.n.be=(S.n.be||0)+1;bz.forEach(m=>{m.st='away';m.t=0});S.ev.push(['sting',bz[0]]);if(!T.length)return 'sting'}}
  if(S.king){const k=S.king;if(!T.includes(k)&&!T.length){S.ev.push(['miss']);S.n.bad++;wind(S,.3);return 'miss'}if(k.fat>=1&&S.C.brake&&S.bs!=='brk'){S.ev.push(['hold']);return 'block'}if(k.fat>=1){k.dead=1;S.hp=100;S.over='win';S.n.ok++;S.n.fat=1.25;S.n.max=Math.max(1,S.n.max);S.ev.push(['final',k]);return 'final'}S.ev.push(['block',k]);wind(S,.45);return 'block'}
  const ok=T.filter(m=>canHit(S,m)),ev=T.filter(m=>!canHit(S,m)&&m.st!=='fly');ev.forEach(m=>{m.st='dodge';m.t=0;S.ev.push(['evade',m])});
- if(ok.length){let f=0;if(S.st==='talk')S.rage=0;const G_=ok.find(m=>m.k==='t');ok.forEach(m=>{S.hp=Math.min(100,S.hp+DV(S,m)*Math.min(1.15,Math.max(.75,pw)));if(m.k==='d'&&!m.sh&&m.fat>.15){m.sh=1;m.st='sham';m.t=0;f=Math.max(f,m.fat*.5);S.ev.push(['sham',m])}else{m.dead=1;f=Math.max(f,m.k==='t'?m.fat*(.2+.2*ok.filter(q=>q.k==='t').length):m.fat)}});if(G_){const R_=S.mos.filter(m=>m.k==='t'&&m.g===G_.g&&!m.dead);R_.forEach(m=>{m.st='away';m.t=0});if(R_.length)S.ev.push(['part',R_.length,R_[0]])}S.combo++;S.ct=1.3;S.n.ok++;S.n.fat=Math.max(S.n.fat,f);S.n.max=Math.max(S.n.max,S.combo);S.ev.push(['hit',ok,f,S.combo]);if(S.st==='talk'&&!S.king&&rnd()<lp([0,0,.12,.24,.34,.42,.48],S.ht))S.at=Math.min(S.at,.3);if(!S.prop&&S.hp>=S.C.prop)S.prop=1;const p=S.hp>=92?3:S.hp>=60?2:S.hp>=26?1:0;if(p>S.ph&&p<3){S.ph=p;S.mi=0;S.at=Math.min(S.at,.45);addH(S,.4);S.ev.push(['phase',p])}return 'hit'}
+ if(ok.length){let f=0;if(S.st==='talk')S.rage=0;const G_=ok.find(m=>m.k==='t');ok.forEach(m=>{S.hp=Math.min(100,S.hp+DV(S,m)*Math.min(1.15,Math.max(.75,pw)));if(m.k==='d'&&!m.sh&&m.fat>.15){m.sh=1;m.st='sham';m.t=0;f=Math.max(f,m.fat*.5);S.ev.push(['sham',m])}else{m.dead=1;f=Math.max(f,m.k==='t'?m.fat*(.2+.2*ok.filter(q=>q.k==='t').length):m.fat)}});if(G_){const R_=S.mos.filter(m=>m.k==='t'&&m.g===G_.g&&!m.dead);R_.forEach(m=>{m.st='away';m.t=0});if(R_.length)S.ev.push(['part',R_.length,R_[0]])}S.combo++;S.ct=1.3;S.n.ok++;S.n.fat=Math.max(S.n.fat,f);S.n.max=Math.max(S.n.max,S.combo);S.ev.push(['hit',ok,f,S.combo]);S.gh=(S.gh||0)+1;if(S.gd)S.go=Math.max(0,S.go-.5);if(S.st==='talk'&&!S.king&&!S.mos.some(m=>gFat(S,m))&&rnd()<lp([0,0,.12,.24,.34,.42,.48],S.ht))S.at=Math.min(S.at,.4);if(!S.prop&&S.hp>=S.C.prop)S.prop=1;const p=S.hp>=92?3:S.hp>=60?2:S.hp>=26?1:0;if(p>S.ph&&p<3){S.ph=p;S.mi=0;S.at=Math.min(S.at,.45);addH(S,.4);S.ev.push(['phase',p])}return 'hit'}
  // 蚊子是唯一的藉口：臉上沒停蚊子，手舉到一半就打不下去；有蚊子但沒打準，打到臉也不扣血
  const any=ev.length>0||S.mos.some(m=>!m.dead&&m.k!=='b'&&!['fly','away','dodge','hide'].includes(m.st));any?S.n.bad++:S.n.none=(S.n.none||0)+1;S.rage=Math.min(3,(S.rage||0)+1);S.ev.push(any?['miss']:['none',S.mos.some(m=>!m.dead&&m.k!=='b'&&m.st==='fly')]);if(S.st==='talk'){wind(S,any?.5:.95,Math.min(3,S.rage+(S.ph>1?1:0)));S.prov=1}return any?'miss':'none'}
 // ——— 招式 ———
@@ -156,7 +160,7 @@ MV.top={A:{t:[1.1,.8],b:cpB},B:{t:[1.05,.75],b:cpB},C:{t:[.3,.3],b:tkB},U:{t:[1.
  D:{t:[1,.7],b:p=>p?pk1([[HT(.8),HT(.52),HT(.52)],[HT(.8),FK(.6),HT(.5)],[HT(.78),HT(.5),FK(.62),HT(.5)]]):[HT(.95),HT(.7)]},
  E:{t:[1.25,1],b:p=>[...(rnd()<.45?[FK(rr(.8,1.1),{h:1})]:[]),HT(rr(1.2,1.9),{h:1}),...(p&&rnd()<.6?[HT(rr(.9,1.3),{h:1})]:[])]}};
 // ——— 火氣 0～5（贏過他的人會到 6，火變成藍色）：閃得越漂亮他越火大。火氣越高，出手越快、圈越短、越會騙人；打中你一次會消一點 ———
-const HB={zz:.6,bus:1.3,sing:1.4,boss:.65,loud:1.6,uncle:1.2,aunt:1.45,top:1.1},lp=(a,h)=>{const q=Math.max(0,Math.min(a.length-1.001,h)),i=q|0;return a[i]+(a[i+1]-a[i])*(q-i)};
+const HB={zz:1.2,bus:1.9,sing:2,boss:.7,loud:2.3,uncle:1.6,aunt:2.3,top:1.2},lp=(a,h)=>{const q=Math.max(0,Math.min(a.length-1.001,h)),i=q|0;return a[i]+(a[i+1]-a[i])*(q-i)};
 const addH=(S,v)=>{const a=S.ht|0;S.ht=Math.max(0,Math.min(S.hx,S.ht+v));S.n.hm=Math.max(S.n.hm,S.ht);if((S.ht|0)!==a)S.ev.push(['heat',S.ht|0,(S.ht|0)-a])};
 // WN 金圈幾秒、GR 打過來之後還算閃到的時間、EA 圈還差一點點就揮也算、SP 節奏快慢、AT 隔幾秒出手一次
 const WN=S=>lp(S.hd?[.4,.38,.355,.33,.31,.29,.275]:[.36,.3,.24,.195,.16,.135,.115],S.ht),GR=S=>lp([.1,.09,.08,.07,.06,.05,.045],S.ht),EA=.045,SP=S=>lp([1.08,1,.94,.88,.82,.77,.73],S.ht),AT=S=>rr(.85,1.15)*lp([4.6,4,3.5,3,2.6,2.2,1.9],S.ht);
@@ -222,7 +226,7 @@ function step(S,dt){if(S.over)return;ntStep(S,dt);if(S.stg>0&&(S.stg-=dt)<=0)S.e
   if(m.st==='fly'){if(m.t>=m.ft){m.st=m.free?'suck':'land';m.t=0;if(m.free)m.fat=.25;S.ev.push(['land',m])}}
   else if(m.st==='land'){if(m.t>(m.k==='j'?.6:m.k==='f'?.28:.42)){m.st=m.k==='b'?'bee':'suck';m.t=0;S.ev.push([m.st,m])}}
   else if(m.st==='bee'){if(!KQ(S))m.t-=dt*.6;if(m.t>m.ln){m.st='away';m.t=0}}
-  else if(m.st==='sham'){if(!KQ(S))m.t-=dt*.7;if(m.t>1.2){m.st='away';m.t=0;S.ev.push(['wake',m])}}
+  else if(m.st==='sham'){if(!KQ(S))m.t-=dt*.7;if(m.t>1.2){m.st='away';m.t=0;S.ev.push(['upup',m])}}
   else if(m.st==='suck'){m.fat=Math.min(1,m.fat+dt/(m.k==='K'?4.6:m.free?1.5:DUR(S)*(KDU[m.k]||1))*(m.k==='f'&&!KQ(S)?.3:1));if(m.k==='f'&&m.fat>=m.lv){m.st='away';m.t=0;S.ev.push(['greedy',m])}else if(m.fat>=1){m.st='full';m.t=0;if(m.k==='K'&&S.C.brake)S.bT=.5;S.ev.push(['full',m])}else if(m.k==='h'&&m.t>1&&!S.prop){m.st='hide';m.t=0;S.ev.push(['hide',m])}else if(m.k==='j'&&m.t>.85){m.st='look';m.t=0;S.ev.push(['look',m])}}
   else if(m.st==='hide'){if(m.t>.62){m.sp=free(S);m.st='suck';m.t=0;S.ev.push(['pop',m])}}
   else if(m.st==='look'){if(m.t>.55){m.st='suck';m.t=0}}
@@ -238,8 +242,8 @@ function step(S,dt){if(S.over)return;ntStep(S,dt);if(S.stg>0&&(S.stg-=dt)<=0)S.e
   if(S.C.brake){if(S.st!=='talk'||S.king&&S.king.fat<1&&S.bs!=='stop'){if(S.bs){S.bs='';S.ev.push(['brake',''])}S.bT=Math.max(S.bT,S.king?.7:2.4)}else if((S.bT-=dt)<=0){const q=S.bs;S.bs=q===''?'bell':q==='bell'?'brk':q==='brk'?'stop':'';S.bT=S.bs==='bell'?1.5:S.bs==='brk'?.95:S.bs==='stop'?1:rr(4.4,6.4)-S.ph*.6;if(S.bs==='brk')S.nb++;if(S.bs==='stop')S.mos.forEach(m=>{if(m.st==='full')m.t=.1});if(S.bs==='bell'&&!S.mos.some(m=>!['away','dodge'].includes(m.st)))add(S,'n',{ft:.35});S.ev.push(['brake',S.bs])}}
  if(S.st==='talk'){const bz=S.bs||S.pk>0;if(S.c==='top'&&!S.fm&&S.hp>=92){S.mos.forEach(m=>{m.st='away';m.t=0});S.fm=.5;S.st='form';S.tm=12;S.ev.push(['form'])}else if(!S.king&&S.hp>=92){S.mos.forEach(m=>{m.st='away';m.t=0});S.king=add(S,'K',{sp:2,ft:2});S.kd=0;S.ev.push(['king'])}
   // 最後那隻大蚊子：吸的時候他會一直出手，火氣越高次數越多
-  else if(S.king){if(S.king.st==='suck'&&S.kd<1+(S.ht>=2?1:0)+(S.ht>=3.8?1:0)&&S.king.fat>.15+.27*S.kd&&!bz){const n=1+(S.ht>=2?1:0)+(S.ht>=3.8?1:0);S.kd++;tell(S,!S.uu||S.kd>=n&&S.ht>=3.5&&S.uu<2?'U':S.kd===2?'C':S.lm==='A'?'B':'A')}}
-  else{if(!S.mos.some(m=>m.k!=='b')&&(S.wait-=dt)<=0){S.wait=rr(.35,.8)-S.ph*.1;HOLD(S)?add(S,'n',{ft:.35}):spawn(S)}if(S.wait<99&&!bz&&(S.qT-=dt)<=0&&!(S.stg>0)&&qCan(S)&&S.at>.45){qGo(S);return}if(S.wait<99&&(S.at-=dt)<=0&&!bz)atk_(S)}}
+  else if(S.king){if(S.king.st==='suck'&&S.kd<1+(S.ht>=2?1:0)+(S.ht>=3.8?1:0)&&S.king.fat>.15+.27*S.kd&&!bz&&!((S.kr=(S.kr||0)-dt)>0)){const n=1+(S.ht>=2?1:0)+(S.ht>=3.8?1:0);S.kd++;tell(S,!S.uu||S.kd>=n&&S.ht>=3.5&&S.uu<2?'U':S.kd===2?'C':S.lm==='A'?'B':'A')}}
+  else{if(!S.mos.some(m=>m.k!=='b')&&(S.wait-=dt)<=0){S.wait=rr(.35,.8)-S.ph*.1;HOLD(S)?add(S,'n',{ft:.35}):spawn(S)}gStep(S,dt);if(S.wait<99&&!bz&&(S.qT-=dt)<=0&&!(S.stg>0)&&(S.c==='top'?S.at>.45:!S.gd)&&qCan(S)){qGo(S);return}if(S.wait<99&&(S.at-=dt)<=0&&!bz)atk_(S)}}
  else if(S.st==='form'){if(S.tm<=0){Object.assign(S,{fm:1,hp:0,ph:1,bowl:3,ht:Math.min(S.ht,2.8),st:'talk',wait:.7,at:2.4,uu:0,mi:0,lm:'',kd:0,cb:0,q:[]});S.ev.push(['form2'])}}
  else if(S.st==='qk')qStep(S,dt);
  else if(S.st==='me'){if(S.tm<=0){S.prov=0;base(S,(S.ph>1?2:1)+S.C.ch,0)}}
@@ -250,10 +254,10 @@ function step(S,dt){if(S.over)return;ntStep(S,dt);if(S.stg>0&&(S.stg-=dt)<=0)S.e
   if(S.sw&&!S.dg&&S.tm<=S.sw){S.sw=0;S.side=-S.side;S.ev.push(['turn'])}
   if(!S.big&&!S.gl&&S.tm<=WN(S)){S.gl=1;S.ev.push(['glint'])}if(S.tm<=0){S.st='swing';S.tm=.13;S.ev.push(['swing'])}}}
  else if(S.st==='swing'){if(S.tm<=0){if(S.dg){S.n.dodge++;if(++S.bi<S.bt.length){S.ev.push(['whiff',1]);beat(S)}else{const sp=S.mk!=='0';S.al=S.pf>=S.bt.filter(b=>!b.f).length?1:0;addH(S,(sp?.4:.26)+Math.min(.3,S.pf*.1));
-   if(S.ph>1&&!S.king&&!S.cb&&!S.prov&&S.mk!=='U'&&rnd()<pAG(S)-(sp?0:.3)){S.cb=1;S.ev.push(['whiff',1]);tell(S,rnd()<.25?'C':S.lm==='A'?'B':'A',.75);S.ev.push(['again'])}else{S.bi=S.bt.length-1;S.st='whiff';S.tm=S.big?1:.5;S.ev.push(['whiff'])}}}
-  else{why(S,S.big?'push':S.wr?'wrong':S.lk>S.t-.9?'fool':S.ec?'early':S.lt?'late':'none');S.bowl--;S.combo=0;S.cb=0;addH(S,-.7);S.ev.push(['hurt']);S.mos.forEach(m=>{if(m.st!=='away'){m.st='away';m.t=0}});S.st='talk';S.wait=.9;S.at=Math.max(1.5,AT(S)*.7);if(S.bowl<=0)S.over='fired'}}}
- else if(S.st==='whiff'){if(S.tm<=0){if(S.king||S.prov){S.st='talk';S.wait=.6;S.cb=0;S.at=AT(S)}else{S.st='dizzy';const sp=S.mk!=='0',u=S.mos.filter(m=>m.st!=='away').map(m=>m.sp),L=dzL(S).filter(k=>!u.includes(k)),n=Math.min(L.length,S.big?5:(sp?3:2)+(S.cb?1:0)+(S.al?1:0));S.tm=S.big?2.4:sp?1.9:1.4;S.cb=0;for(let i=0;i<n;i++)add(S,'n',{free:1,ft:.12+i*.1,sp:L[i]});S.ev.push(['dizzy'])}}}
- else if(S.st==='dizzy'){if(S.tm<=0||!S.mos.length){S.mos.forEach(m=>{if(m.free){m.st='away';m.t=.6;m.free=0}});S.st='talk';S.wait=.7;S.at=AT(S);S.ev.push(['wake'])}}}
+   if(S.ph>1&&!S.king&&!S.cb&&!S.prov&&S.mk!=='U'&&rnd()<pAG(S)-(sp?0:.3)){S.cb=1;S.ag=1;S.st='whiff';S.tm=.5;S.ev.push(['whiff'])}else{S.bi=S.bt.length-1;S.st='whiff';S.tm=S.big?1:.5;S.ev.push(['whiff'])}}}
+  else{why(S,S.big?'push':S.wr?'wrong':S.lk>S.t-.9?'fool':S.ec?'early':S.lt?'late':'none');S.bowl--;S.combo=0;S.cb=S.ag=S.gd=0;addH(S,-.7);S.ev.push(['hurt']);S.mos.forEach(m=>{if(m.st!=='away'){m.st='away';m.t=0}});S.st='talk';S.wait=.9;S.at=Math.max(1.5,AT(S)*.7);if(S.bowl<=0)S.over='fired'}}}
+ else if(S.st==='whiff'){if(S.tm<=0){if(S.king||S.prov){S.st='talk';S.wait=.6;S.cb=S.ag=0;S.at=AT(S);S.kr=.9;gOn(S)}else{S.st='dizzy';const sp=S.mk!=='0',u=S.mos.filter(m=>m.st!=='away').map(m=>m.sp),L=dzL(S).filter(k=>!u.includes(k)),n=Math.min(L.length,S.big?5:(sp?3:2)+(S.cb?1:0)+(S.al?1:0));S.tm=S.big?2.7:S.ag?1.9:sp?2.3:1.9;if(!S.ag)S.cb=0;for(let i=0;i<n;i++)add(S,'n',{free:1,ft:.12+i*.1,sp:L[i]});S.ev.push(['dizzy'])}}}
+ else if(S.st==='dizzy'){if(S.tm<=0||!S.mos.length){S.mos.forEach(m=>{if(m.free){m.st='away';m.t=.6;m.free=0}});if(S.ag){S.ag=0;tell(S,rnd()<.25?'C':S.lm==='A'?'B':'A',.85);S.ev.push(['again'])}else{S.st='talk';S.wait=.5;S.at=AT(S);gOn(S);S.ev.push(['wake'])}}}}
 //END
 
 {
@@ -2400,7 +2404,7 @@ const kSay=(t,a,z=.12,c='#ffd466',d=.8)=>{sfx=sfx.filter(q=>!q.kq);sfx.push({kq:
   if(k==='bee'){tn(170,150,.3,.1,'sawtooth')}
   if(k==='greedy'){tn(700,1700,.16,.16,'triangle');if(kN(k,2))kSay('花蚊子不等人！')}
   if(k==='sham'){tn(880,220,.34,.2,'triangle',.05);tn(140,90,.1,.3,'sine',.36);if(kN(k,2))kSay('裝死！再補一下！',0,.12,'#8fe0ff',1)}
-  if(k==='wake'){for(const[i,f]of[620,780,620,820].entries())tn(f,f*1.2,.06,.13,'square',i*.08);if(kN(k,3))kSay('牠裝死，跑掉了！',0,.115,'#fff8ea',.9)}
+  if(k==='upup'){for(const[i,f]of[620,780,620,820].entries())tn(f,f*1.2,.06,.13,'square',i*.08);if(kN(k,3))kSay('牠裝死，跑掉了！',0,.115,'#fff8ea',.9)}
   if(k==='part'){ns(.2,.1,2600);if(kN(k,3))kSay('要順著那一排劃！',0,.115,'#fff8ea',.9)}
   if(k==='sting'){kF=T+.5;sfx.push({kq:1,t:'那是蜜蜂！',x:W*.5,y:H*.74,a:0,z:MW()*.16,r:-.06,c:'#ffd23f',d:1.1,s:1});tn(2600,500,.16,.3,'sawtooth');tn(300,900,.12,.25,'square',.1);shake=.35;flash=.35;navigator.vibrate?.([50,30,120]);clearTimeout(thT);if(VX[cur].be){speak(say_('be'),.3,0,{t:.35});mmC='lg'}}
   if(k==='numb'&&!(kF&&T-kF<.6)){kF=T;tn(180,120,.14,.2,'square');kSay('手還在腫！',0,.12,'#fff8ea',.5)}},

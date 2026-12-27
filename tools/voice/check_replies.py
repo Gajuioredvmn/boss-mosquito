@@ -1,0 +1,120 @@
+"""驗證回嘴及場景音在瀏覽器使用的時碼。從任一目錄執行，需 NumPy 與 ffmpeg。"""
+import ast
+import json
+import re
+import subprocess
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+RATE = 32_000
+ACTORS = set("zz bus sing boss loud uncle aunt top".split())
+TAGS = set("tap hard chain left right high low repeat bruise late again rare free multi win lose".split())
+
+
+def check(value, name, detail):
+    if not value:
+        raise ValueError(f"{name} — {detail}")
+
+
+def decode(path):
+    raw = subprocess.check_output([
+        "ffmpeg", "-v", "error", "-xerror", "-i", str(path),
+        "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"
+    ])
+    sound = np.frombuffer(raw, dtype="<f4")
+    check(np.isfinite(sound).all() and np.abs(sound).max() < 1, path.name, "音訊溢位")
+    first = np.flatnonzero(np.abs(sound[:RATE // 4]) > .2)
+    check(len(first) and abs(first[0] - RATE // 10) <= 5, path.name, "缺少 0.1 秒的定位音")
+    marker = sound[RATE // 10:RATE // 10 + 320]
+    check(np.argmax(np.abs(np.fft.rfft(marker))) == 10, path.name, "定位音應為 1 kHz")
+    return sound
+
+
+def clip(sound, start, duration, name):
+    a, b = round(RATE * start), round(RATE * (start + duration))
+    check(start >= .29 and a < b <= len(sound), name, "時碼超出音檔")
+    samples = sound[a:b]
+    check(samples.std() > .003, name, "空白音訊")
+    return samples
+
+
+def han(text):
+    return re.sub(r"[^一-鿿]", "", text)
+
+
+def check_lips(text, encoded, duration, alphabet, n_finals, name):
+    check(len(encoded) == 4 * len(han(text)), name, "嘴型數量與字數不符")
+    start = 0
+    for i in range(0, len(encoded), 4):
+        delta, length, initial, final = encoded[i:i + 4]
+        check(initial in "mfrsdg", name, "未知聲母")
+        check(0 <= alphabet.find(final) < n_finals, name, "未知韻母")
+        check(delta in alphabet and alphabet.find(length) > 0, name, "錯誤的嘴型時碼")
+        start += alphabet.index(delta)
+        end = start + alphabet.index(length)
+        check(start * .02 < duration and end * .02 <= duration + .04, name, "嘴型超時")
+
+
+def check_actor(key, rows, folder, alphabet, n_finals, seen):
+    ids = {row[0] for row in rows}
+    check(len(rows) == len(ids) == 200 and ids == set(range(200)), key, "編號應從 0 到 199")
+    check({row[1] for row in rows} == TAGS, key, "情境分類不完整")
+    groups = defaultdict(list)
+    for number, tag, text, at, duration, lips, acting in rows:
+        name = f"{key} {number:03d} {text}"
+        check((tag == "rare") == (86 <= number <= 91), name, "彩蛋貼紙對應錯誤")
+        check(han(text) and han(text) not in seen, name, "重複或空白台詞")
+        seen.add(han(text))
+        check_lips(text, lips, duration, alphabet, n_finals, name)
+        parts = re.findall(r"[^，。！？]+[，。！？]*", text)
+        extra = {"boss": "E", "uncle": "F", "bus": "GH", "sing": "I"}.get(key, "")
+        check(len(acting) == len(parts), name, "台詞分段和表情數量不同")
+        check(re.fullmatch(f"[a-zA-D{extra}]+", acting), name, "有其他角色專用的表情")
+        groups[int(at // 1000)].append((at % 1000, duration, name))
+    check(set(groups) == {5, 6, 7, 8}, key, "音檔編號錯誤")
+    for part, intervals in sorted(groups.items()):
+        sound = decode(folder / f"{key}{part}.mp3")
+        prev = None
+        for start, duration, name in sorted(intervals):
+            if prev is not None:
+                check(start - prev >= .13, name, "配音區間重疊或間隔不足")
+            samples = clip(sound, start, duration, name)
+            check(.03 < samples.std() < .26, name, "回嘴音量異常")
+            prev = start + duration
+        check(.12 < len(sound) / RATE - prev < .21, key, f"第 {part} 包尾端長度錯誤")
+
+
+def check_room(key, cues, path):
+    music_start, music_dur, ambient_start, ambient_dur = cues
+    check(music_start + music_dur + .15 < ambient_start, key, "音樂與環境音時碼重疊")
+    sound = decode(path)
+    for start, duration in [(music_start, music_dur), (ambient_start, ambient_dur)]:
+        part = clip(sound, start, duration, path.name)
+        jump = abs(part[0] - part[-1])
+        check(jump < 1.3 * np.percentile(np.abs(np.diff(part)), 99.99), key, "循環接點突波")
+
+
+def main():
+    src = (ROOT / "index.html").read_text(encoding="utf-8")
+    folder = ROOT / "v" / re.search(r'const VV="(\d+)"', src)[1]
+    manifest = re.search(r'replyURL=`v/\$\{VV\}/([\w.-]+)`', src)[1]
+    suffix = re.search(r'roomURL=k=>`v/\$\{VV\}/scene-\$\{k\}(\d+\.mp3)`', src)[1]
+    alphabet = re.search(r'const VC="([^"]+)"', src)[1]
+    n_finals = len(ast.literal_eval(re.search(r'MFN=(\[.*?\])', src)[1]))
+    original = src[src.index("const VV="):src.index("const vd=")]
+    seen = {han(s) for s in re.findall(r"\['([^'\n]*)',\d", original)}
+    check(len(seen) > 1000, "VX", "請檢查原配音格式")
+    book = json.loads((folder / manifest).read_text(encoding="utf-8"))
+    rooms = json.JSONDecoder().raw_decode(src.split("const roomCues=", 1)[1])[0]
+    check(set(book) == set(rooms) == ACTORS, manifest, "八位對手應各有一套回嘴和場景音")
+    for key in sorted(ACTORS):
+        check_actor(key, book[key], folder, alphabet, n_finals, seen)
+        check_room(key, rooms[key], folder / f"scene-{key}{suffix}")
+        print(key, "200 句、4 包回嘴、2 段場景循環通過檢查")
+
+
+if __name__ == "__main__":
+    main()

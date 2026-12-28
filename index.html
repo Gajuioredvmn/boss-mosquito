@@ -79,6 +79,13 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #e .ph img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border:1.5px solid var(--k)}
 #e .won .ph:before{z-index:1}
 #e .ph .sneak{position:absolute;inset:0 0 auto;width:100%;aspect-ratio:1;border:1.5px solid var(--k);background:center/cover no-repeat;pointer-events:none;opacity:0;animation:peekBack .72s linear}
+#e .ph .seal{position:absolute;inset:0 0 auto;width:100%;aspect-ratio:1;overflow:hidden;pointer-events:none;container-type:inline-size;z-index:2}
+#e .seal b{position:absolute;display:grid;place-content:center;left:16%;top:12%;width:69%;aspect-ratio:1;box-sizing:border-box;border:5cqw double;border-radius:50%;font:1000 22cqw/.98 "Noto Sans TC",sans-serif;text-align:center;letter-spacing:-1.2cqw;color:#be1227;background:#fff2cded;text-shadow:1px 1px #fff8e6;box-shadow:1px 1px 0 #7d1e25;opacity:0;animation:badInk 2.35s .46s linear}
+#e .seal i{position:absolute;left:10%;top:34%;width:80%;height:26%;border-radius:18% 18% 7% 7%;border:2cqw solid #371629;background:linear-gradient(90deg,#a73716,#ffab50 25%,#d64a23 51%,#792636);box-shadow:inset 0 -5cqw #421e36,0 5cqw 0 -1cqw #d20f36;opacity:0;animation:stampDown .81s .46s ease-in}
+#e .seal i:before{content:"";position:absolute;width:51%;height:220%;left:22%;bottom:90%;border:2cqw solid #371629;border-radius:44% 44% 25% 25%;background:radial-gradient(ellipse at 25% 22%,#ffdfa2 0 7%,#ff8341 10%,#ac2835 46%,#631c35 79%)}
+@keyframes stampDown{0%{opacity:1;transform:translate(25%,-280%) rotate(16deg)}45%,56%{opacity:1;transform:translate(0,22%) rotate(-14deg) scaleY(.8)}88%{opacity:1}100%{transform:translate(-27%,-280%) rotate(-31deg);opacity:0}}
+@keyframes badInk{0%,15%{opacity:0}16%{opacity:1;transform:rotate(-14deg) scale(1.15)}22%,45%{opacity:1;transform:rotate(-14deg)}57%{transform:translate(14%,6%) rotate(7deg)}67%{transform:translate(51%,74%) rotate(31deg)}72%,87%{opacity:1;transform:translate(41%,59%) rotate(24deg)}100%{opacity:0;transform:translate(57%,141%) rotate(35deg)}}
+@media(prefers-reduced-motion:reduce){#e .ph .seal{display:none}}
 @keyframes peekBack{14%,78%{opacity:1}}
 @media(prefers-reduced-motion:reduce){#e .ph .sneak{display:none}}
 
@@ -864,7 +871,7 @@ const vHas=(k,e)=>!!(VB[k]&&VB[k][e[1]/1000|0]),vRdy=(k=cur)=>!!(VB[k]&&VB[k][0]
   // 每一包開頭有一聲記號（第 0.1 秒），有的手機解開 mp3 會多一小段空白，用它對時間
   const c=b.getChannelData(0),R_=b.sampleRate;let q=0;while(q<R_*.4&&Math.abs(c[q])<.2)q++;b.o_=q<R_*.4?q/R_-.1:0;if(vKp.includes(k)){(VB[k]=VB[k]||[])[i]=b;if(i)VF[id]=2}else if(i)VF[id]=0}).finally(()=>{delete VD[id]})},
  // 先載誰：現在這個人的第 0 包（馬上）→ 在標題畫面就載其他人的第 0 包，開打了就先載他剩下的
- vPump=()=>{const a=vKp.map(k=>k+0),r=vKp.flatMap(k=>(roomCues[k]?(mode==='play'||mode==='pro'?[9,10,11,12,13,14,15,5,1,6,2,7,3,8,4]:[9,10,11,12,13,14,15,5,1]):Array.from({length:VX.N[k]-1},(_,i)=>i+1)).map(i=>k+i)),o=OR.map(k=>k+0),L=(mode==='title'?[...a,...o,...r]:[...a,...r,...o]).filter((i,j,L)=>!VF[i]&&L.indexOf(i)===j);for(const id of L){if(vRun>1&&!a.includes(id))break;VF[id]=1;vRun++;fetch(`v/${VV}/${id}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{const actor=voiceRole(id);if(id!==actor+'0'&&!vKp.includes(actor)){VF[id]=0;return}VF[id]=b;vBad=0;return vOpen(id)}).catch(()=>{vBad++;VF[id]=1;setTimeout(()=>{VF[id]=0;vPump()},Math.min(9000,1500*vBad))}).then(()=>{vRun--;vPump()})}},
+ vPump=()=>{const a=vKp.map(k=>k+0),r=vKp.flatMap(k=>(roomCues[k]?(mode==='play'||mode==='pro'?[9,10,11,12,13,14,15,16,5,1,6,2,7,3,8,4]:[9,10,11,12,13,14,15,16,5,1]):Array.from({length:VX.N[k]-1},(_,i)=>i+1)).map(i=>k+i)),o=OR.map(k=>k+0),L=(mode==='title'?[...a,...o,...r]:[...a,...r,...o]).filter((i,j,L)=>!VF[i]&&L.indexOf(i)===j);for(const id of L){if(vRun>1&&!a.includes(id))break;VF[id]=1;vRun++;fetch(`v/${VV}/${id}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{const actor=voiceRole(id);if(id!==actor+'0'&&!vKp.includes(actor)){VF[id]=0;return}VF[id]=b;vBad=0;return vOpen(id)}).catch(()=>{vBad++;VF[id]=1;setTimeout(()=>{VF[id]=0;vPump()},Math.min(9000,1500*vBad))}).then(()=>{vRun--;vPump()})}},
  // 記憶體裡只留用得到的人
  vKeep=(...a)=>{vKp=a=a.filter(Boolean);for(const k in VB)if(!a.includes(k)){delete VB[k];for(let i=1;i<VX.N[k];i++)if(VF[k+i]===2)VF[k+i]=0}a.forEach(k=>vOpen(k+0)?.catch(()=>{VF[k+0]=0;vPump()}));vPump()},
  // 聲音到了才做 f（通常早就到了；最多等 8 秒，網路斷了就直接開始）
@@ -872,7 +879,13 @@ const vHas=(k,e)=>!!(VB[k]&&VB[k][e[1]/1000|0]),vRdy=(k=cur)=>!!(VB[k]&&VB[k][0]
  vLat=()=>Math.min(.3,A.outputLatency||A.baseLatency||0),
  vStop=(f=.03)=>{const v=vo;vo=null;if(!v||!A)return;returnLine(v);const n=A.currentTime;try{v.q.gain.cancelScheduledValues(n);v.q.gain.setTargetAtTime(0,n,f/3);v.s.stop(n+f*1.6)}catch{}},
  // g 音量、r 快慢（慢動作用）、t 晚幾秒、far 越飛越遠、lp 隔著玻璃
- vPlay=(k,e,{g=1,r=1,t=0,far=0,lp=0,x=0}={})=>{if(pau&&!x)return null;if(k!=='npc'&&!x)vStop(mode==='play'?.009:.03);const bz_=k==='top'&&CH.k==='top2'&&!x;if(bz_)r*=1.05;const b=VB[k]&&VB[k][e[1]/1000|0];if(!b){vPump();return null}if(!vOn())return null;const at=e[1]%1000+b.o_,s=A.createBufferSource(),q=A.createGain(),n=A.currentTime+t+(mode==='play'&&!x?.016:0),D=e[2]/r;s.buffer=b;s.playbackRate.value=r;let o=s;if(far||lp){const f=A.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(lp||9000,n);if(far)f.frequency.exponentialRampToValueAtTime(900,n+D);s.connect(f);o=f}if(bz_){const a=A.createGain(),z=A.createOscillator(),d=A.createGain();a.gain.value=.64;z.type='sawtooth';z.frequency.value=92;d.gain.value=.36;z.connect(d).connect(a.gain);z.start(n);z.stop(n+D+.1);o.connect(a);o=a}o.connect(q).connect(bus('v'));q.gain.setValueAtTime(g,n);if(far)q.gain.linearRampToValueAtTime(g*.15,n+D);s.start(n,Math.max(0,at),e[2]+.05);const v={s,q,e,t0:n,r,g,c:b.getChannelData(0),R:b.sampleRate,o:at};if(k==='npc'||x){storyVoices.add(v);s.onended=()=>storyVoices.delete(v);return v}s.onended=()=>{if(vo===v){vo=null;reviewAfter(v)}};return vo=v},
+ vPlay=(k,e,{g=1,r=1,t=0,far=0,lp=0,x=0}={})=>{if(pau&&!x)return null;if(k!=='npc'&&!x)vStop(mode==='play'?.009:.03);const bz_=k==='top'&&CH.k==='top2'&&!x;if(bz_)r*=1.05;const b=VB[k]&&VB[k][e[1]/1000|0];if(!b){vPump();return null}if(!vOn())return null;const at=e[1]%1000+b.o_,s=A.createBufferSource(),q=A.createGain(),n=A.currentTime+t+(mode==='play'&&!x?.016:0),D=e[2]/r;s.buffer=b;s.playbackRate.value=r;let o=s;if(far||lp){const f=A.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(lp||9000,n);if(far)f.frequency.exponentialRampToValueAtTime(900,n+D);s.connect(f);o=f}if(bz_){const a=A.createGain(),z=A.createOscillator(),d=A.createGain();a.gain.value=.64;z.type='sawtooth';z.frequency.value=92;d.gain.value=.36;z.connect(d).connect(a.gain);z.start(n);z.stop(n+D+.1);o.connect(a);o=a}o.connect(q).connect(bus('v'));q.gain.setValueAtTime(g,n);
+ if(e.facade&&e.kind==='aside'){
+  const turn=n+facadeTurn(e)/r;
+  q.gain.setValueAtTime(g*.55,n);q.gain.setValueAtTime(g*.55,Math.max(n,turn-.04));
+  q.gain.linearRampToValueAtTime(g,turn+.07);
+ }
+ if(far)q.gain.linearRampToValueAtTime(g*.15,n+D);s.start(n,Math.max(0,at),e[2]+.05);const v={s,q,e,t0:n,r,g,c:b.getChannelData(0),R:b.sampleRate,o:at};if(k==='npc'||x){storyVoices.add(v);s.onended=()=>storyVoices.delete(v);return v}s.onended=()=>{if(vo===v){vo=null;reviewAfter(v)}};return vo=v},
  // 現在這一刻有多大聲（嘴巴跟著開）
  vLv=()=>{const v=vo;if(!v||!A)return 0;const i=(v.o+(A.currentTime-v.t0-vLat())*v.r)*v.R|0;if(i<0)return 0;let s=0;for(let j=0;j<1200;j+=8){const x=v.c[i+j]||0;s+=x*x}return Math.min(1,Math.sqrt(s/150)*3.6)},
  nsay=(id,o)=>{const e=VX.npc[id][0],v=vPlay('npc',e,o);nvo=v?{v,id,d:e[2]}:null;return v};
@@ -935,7 +948,7 @@ function roomTick(){
 // 戰鬥中只用當前角色的聲道。結局、前情的原班配音各自照劇情播放。
 const replyURL=`v/${VV}/replies1.json`,replyBook={};
 const replyN=4;
-for(const k in roomCues)VX.N[k]=5+replyN+7;
+for(const k in roomCues)VX.N[k]=5+replyN+8;
 let replyFetch,replyRetry=0;
 function loadReplies(){
  if(replyFetch||performance.now()<replyRetry)return replyFetch;
@@ -958,6 +971,7 @@ const banterURL=`v/${VV}/banter1.json`,banter={};
 const heckleURL=`v/${VV}/heckle1.json`,heckle={};
 const scornURL=`v/${VV}/scorn1.json`,scorn={};
 const anticsURL=`v/${VV}/antics1.json`,antics={};
+const facadeURL=`v/${VV}/facade1.json`,facade={};
 function reactionLoader(url,dest){
  let request,retry=0;
  return ()=>{
@@ -972,7 +986,8 @@ function reactionLoader(url,dest){
      if(dest===banter)e.banter=true;
      if(dest===scorn)e.scorn=true;
      if(dest===antics)e.antics=true;
-     e.c=dest===antics||dest===scorn||dest===heckle||dest===banter||dest===taunts||['chain','answer','arc','deny','secret'].includes(kind)?'reply':
+     if(dest===facade)e.facade=true;
+     e.c=dest===facade||dest===antics||dest===scorn||dest===heckle||dest===banter||dest===taunts||['chain','answer','arc','deny','secret'].includes(kind)?'reply':
       ['diz','learn','brow'].includes(kind)?'diz':kind==='cry'?'cry':'hurt';
      if(kind==='chain'){e.tag=kind;e.id=200+group.length}
      if(start&&(dest===taunts||dest===banter))e.short=punchline(e,start);
@@ -988,8 +1003,9 @@ const loadBanter=reactionLoader(banterURL,banter);
 const loadHeckle=reactionLoader(heckleURL,heckle);
 const loadScorn=reactionLoader(scornURL,scorn);
 const loadAntics=reactionLoader(anticsURL,antics);
+const loadFacade=reactionLoader(facadeURL,facade);
 const loadReactions=reactionLoader(reactionURL,reactions),loadEncounters=reactionLoader(encounterURL,encounters);
-loadReactions();loadEncounters();loadTaunts();loadBanter();loadHeckle();loadScorn();loadAntics();
+loadReactions();loadEncounters();loadTaunts();loadBanter();loadHeckle();loadScorn();loadAntics();loadFacade();
 // 以整句記錄輪替，換錄法或重開遊戲也不重抽。同類沒聽完前先找放得下的新句。
 function reactionLine(kind,original=[],fits=()=>true){
  const key=cur+'_'+kind,old=Array.isArray(BGV[key])?BGV[key]:[];
@@ -1258,6 +1274,7 @@ function longTaunt(q){
     comeback.queue||pendingAnswer()||!vOn()||!scorn[cur]||rollLine()>(cur==='top'?.56:.32))return;
  const room=replyRoom()-.21;
  const options=['sorry','sneer'].flatMap(k=>cur==='loud'&&k==='sneer'?[]:scorn[cur][k]);
+ if(facade[cur])options.push(...facade[cur].aside);
  const e=freshAct(options.filter(x=>x[2]>1.84&&stageFit(x,room)),actID);
  if(e)speak(e,.2,0,{c:'s'});
 }
@@ -1284,6 +1301,11 @@ function noteShow(e,v,c){
  if(e.kind==='dare')return;
  if(mode!=='play'||S.over||!['s','retort','w'].includes(c))return;
  if(e.antics)noteBit(e);
+ if(e.facade){
+  const b=comeback.bits;
+  b.bit.said.add(e.kind);b.bit.hush=T+e[2]+3;
+  rememberAct(actID(e));
+ }
  if(e.scorn){q.acted.add(e.kind);q.after=T+e[2]+2;syncGesture(e);rememberAct(actID(e))}
  if(heckle[cur]?.[e.kind]?.includes(e))rememberAct(actID(e));
  q.recent.push(jokeMask(e));if(q.recent.length>3)q.recent.shift();
@@ -1419,6 +1441,7 @@ function onBitEvent(k){
  if(k==='hurt')u.caught=0;
  else catchIdle(b);
  u.last=T;u.early=false;
+ if(talk?.e?.facade&&talk.e.kind==='aside'&&!talk.cutt)talk.busted??=talk.a;
 }
 function hitBit(p){
  const b=comeback.bits,u=b.bit;
@@ -1498,6 +1521,46 @@ function idleBit(b){
  Object.assign(b.pose,{d:Math.min(u.early?1.05:1.8,S.at-.06),side:['zz','loud','aunt'].includes(cur)?-1:1});
  return true;
 }
+// 嘴硬和說溜嘴共用既有的空檔，讓已經說到一半的笑話和招式提示先講完。
+function facadeLine(kind,room){
+ const u=comeback.bits.bit;
+ if(u.said.has(kind)||u.hush>T||S.hp>=82||S.st!=='talk'||S.ph>slN||S.stg>0||
+    S.sh||S.bs||S.nt||S.pk>0||S.king||S.over||frm||cut||comeback.bits.pair||
+    comeback.stage.boast||comeback.show.cue||pendingAnswer())return;
+ if((S.ph===0&&S.hp>22)||(S.ph===1&&S.hp>56)||S.ht>=2.4&&nxM({...S})!=='0')return;
+ // 加速出手或臨近換階時，不借用原本留給普通巴掌的前搖。
+ if(S.ph>0||S.hp>=20||S.ht>1||cur==='top')room=Math.min(room,S.at+Math.max(0,hs)+Math.max(0,sl)*.72);
+ const margin=cur==='top'&&kind==='spin'?.35:.21;
+ const lines=facade[cur]?.[kind]?.filter(e=>stageFit(e,room-margin));
+ // 老闆數落業績那句最長，短空檔留給另一句。有長空檔先讓他講。
+ if(kind==='spin'&&cur==='boss'&&lines?.[0]?.take===0&&!lastShow(kind))return lines[0];
+ return freshAct(lines,actID);
+}
+function vanityLine(room,hit){
+ const u=comeback.bits.bit;
+ if(u.hush>T||hit&&cur!=='top'&&rollLine()>.67)return;
+ const candidates=[];
+ if(S.n.ok&&T-comeback.at<5)candidates.push(facadeLine('spin',room));
+ if(S.n.ok&&!u.shown.has('primp'))candidates.push(facadeLine('primp',room));
+ if(!hit)candidates.push(facadeLine('aside',room));
+ const lines=candidates.filter(Boolean);
+ if(cur==='boss'&&lines[0]?.kind==='spin'&&!lines[0].take&&!lastShow('spin'))return lines[0];
+ return freshAct(lines,actID);
+}
+function playPrimp(b){
+ const u=b.bit;
+ const line=talk?.e?.facade&&talk.e.kind==='primp'&&!talk.cutt&&talk.a<talk.D*.65;
+ if((!line&&S.hp<30)||S.hp>=84||S.at<1.12||u.shown.has('primp')||b.pair||comeback.queue||
+    comeback.show.cue||comeback.stage.boast||talk?.e?.scorn||talk?.e?.antics||!line&&talk?.e?.facade)return false;
+ startGesture(b,'primp');
+ Object.assign(b.pose,{side:primpSide(),d:Math.min(1.94,S.at-.04)});
+ u.shown.add('primp');
+ if(!vo&&!talk&&!mmC&&vOn()){
+  const e=facadeLine('primp',replyRoom());
+  if(e)speak(e,.2,0,{c:'s'});
+ }
+ return true;
+}
 function banterMemory(memo){
  const zone=['high','left','right','low'].includes(memo.zone)?memo.zone:null;
  return {zone,bit:newBit(memo),counts:{high:0,left:0,right:0,low:0},hurt:false,misses:0,
@@ -1526,6 +1589,7 @@ function banterEvent(k,a){
 function banterHit(p){
  showHit(p);
  hitBit(p);
+ comeback.bits.bit.bump=T;
  const b=comeback.bits;
  b.pose=null;b.opened=true;b.side=p.zone==='left'?-1:p.zone==='right'?1:hF?.s||b.side;
  if(++b.counts[p.zone]===1&&p.zone===b.zone)b.due.same=T+3.6;
@@ -1580,6 +1644,8 @@ function reactionAside(p,room){
  const feed=feedLine(room-.33);
  if(feed)return feed;
  if(comeback.bits.pair||comeback.stage.boast||T-comeback.bits.last<3.5||T-p.at>1.1)return;
+ const excuse=vanityLine(room,true);
+ if(excuse)return excuse;
  const u=comeback.bits.bit;
  if(u.hit&&T<u.until&&rollLine()<.57){
   const line=bitLine(u.hit,room-.1);
@@ -1599,6 +1665,8 @@ function banterLine(){
  const cue=banterCue(room);
  if(cue)return cue;
  if(b.pair||comeback.stage.boast||T-b.last<4||S.hp>=76)return;
+ const mutter=vanityLine(room,false);
+ if(mutter)return mutter;
  const u=b.bit;
  if(u.hit&&T<u.until&&rollLine()<.57){
   const line=bitLine(u.hit,room);
@@ -1634,6 +1702,7 @@ function banterTick(b){
   b.due.grudge=!lastShow('grudge')&&rollLine()<.77?T+1.4:0;
  if(b.pose&&(T-b.pose.t>b.pose.d||!canGesture()||['outtake','sneer','crack','daze','haunt'].includes(b.pose.kind)&&liveFace()))b.pose=null;
  if(b.pose||!canGesture())return;
+ if(playPrimp(b))return;
  if(idleBit(b)||performBit(b))return;
  if(playMishap(b)||T<b.next||S.at<.72)return;
  if(!b.opened){
@@ -1716,7 +1785,7 @@ function resetQuips(){
   eggDue:false,eggPlayed:false,classic:Array.isArray(memo.classic)?memo.classic:[],old:Array.isArray(memo.old)?memo.old:[],total:memo.total|0,dodges:0,spoken:0,recall:0,combo:0};
  quips[cur]=memo;
  if(!replyFetch)loadReplies();
- loadReactions();loadEncounters();loadTaunts();loadBanter();loadHeckle();loadScorn();loadAntics();
+ loadReactions();loadEncounters();loadTaunts();loadBanter();loadHeckle();loadScorn();loadAntics();loadFacade();
 }
 function endQuips(w){
  if(!comeback)return;
@@ -1875,7 +1944,7 @@ function replyHit(f,c,vi,multi){
 }
 function replyTick(){
  if(!replyFetch&&performance.now()>=replyRetry)loadReplies();
- loadReactions();loadEncounters();loadTaunts();loadBanter();loadHeckle();loadScorn();loadAntics();
+ loadReactions();loadEncounters();loadTaunts();loadBanter();loadHeckle();loadScorn();loadAntics();loadFacade();
  const q=comeback,p=q?.queue;
  if(q)banterTick(q.bits);
  if(q?.stage.boast&&(!p&&replyTime()>q.stage.boast.until||S.st!=='talk'||S.over))q.stage.boast=null;
@@ -1912,7 +1981,7 @@ function replyTick(){
  }
  if(p.quiet&&now-p.due>.09){q.queue=null;cutUp(.21);return}
 }
-function battleLine(line){return line.e?.antics||line.e?.scorn||line.e?.kind==='boast'||line.e?.kind==='flip'||line.e?.banter||line.e?.kind==='lead'||line.e?.kind==='feed'||['retort','diz','w','hurt'].includes(line.c)}
+function battleLine(line){return line.e?.facade||line.e?.antics||line.e?.scorn||line.e?.kind==='boast'||line.e?.kind==='flip'||line.e?.banter||line.e?.kind==='lead'||line.e?.kind==='feed'||['retort','diz','w','hurt'].includes(line.c)}
 function carriesLine(){return talk&&!talk.cutt&&(talk.c==='s'&&talk.i||battleLine(talk)&&talk.a<talk.D)}
 // 笑點通常在最後一個泡泡。還沒聽到最後幾個字就被打斷的閒聊，隔幾句放回去一次。
 const chatRetry=new WeakSet();
@@ -2422,6 +2491,41 @@ function playMishap(b){
 // 假道歉最後一小句才抬下巴。跟原本逐字口型的時間走，變身加速也同步。
 // 臉上有目標時避免轉頭，手和道具放低。手勢被打斷時，受擊演出、蚊子和出招提示優先。
 const idleTrick={boss:'shoes',zz:'nose',bus:'nails',sing:'face',loud:'face',uncle:'nose',aunt:'nails',top:'shoes'};
+// 以第二句的實際起音為準。被玩家撞見，先換臉，錄音和嘴型仍照原來速度。
+function facadeTurn(e){
+ return (e.x||(e.x=exOf(e)))[1]?.[0]??e[2]*.5;
+}
+function facadeFace(X){
+ const p=currentGesture(),e=talk?.e;
+ const voice=e?.facade&&!talk.cutt&&talk.a<talk.D&&['aside','spin','primp'].includes(e.kind);
+ if(!voice&&p?.kind!=='primp')return false;
+ if(S.st!=='talk'||S.bs||S.nt||S.pk>0||S.sh||S.king||ouch>0||hOn()||S.over)return false;
+ const s=p?.s||comeback.bits.side,w=voice?pul(0,.07,.9,1,talk.a/talk.D):p.w;
+ const open=liveFace();
+ if(!voice||e.kind==='primp'){
+  const rub=p?Math.sin(24*p.t)*p.w:0;
+  prs(X,3,cur==='zz'?.02:.84,.27,s,w);prs(X,10,-.48,.35,s,w);
+  to(X,{8:s*.1,9:cur==='boss'||cur==='bus'?.14:-.13,16:.08,17:-.18,18:.09*rub},w);
+  if(!open)X[2]+=s*.105*w+.045*rub;
+  return true;
+ }
+ const aside=e.kind==='aside';
+ const dt=talk.a-Math.min(facadeTurn(e)/talk.r,talk.busted??Infinity);
+ const j=pul(-.09,.01,.13,.23,dt),z=w*sm(.06,.23,dt),a=w-z;
+ to(X,{3:.39,4:.62,8:.16*s,9:-.04,10:.32,11:.49,16:-.16,17:.11,18:s*.15},a);
+ if(aside){
+  to(X,{3:.01,4:.01,10:-.48,11:-.52,8:0,9:.13,12:.2,13:.2},j*w);
+  const blink=pul(.23,.33,.54,.67,dt);
+  to(X,{3:.47+.52*blink,4:.54+.45*blink,8:0,9:-.04,10:-.43,11:-.32,
+   16:.42,17:.44,19:1.3,20:.74},z);
+  ef({sw:a,ck:j*w});
+ }else{
+  prs(X,3,.8,.13,s,z);prs(X,10,.48,-.43,s,z);prs(X,16,.39,-.12,s,z);
+  to(X,{8:-.035*s,9:-.14,19:1.19},z);ef({vn:z});
+ }
+ if(!open){X[1]+=.29*s*a;X[0]-=(aside?.11:.23)*z;X[2]+=s*(.14*z-.08*a)}
+ return true;
+}
 function anticsFace(X){
  const b=comeback.bits,p=currentGesture();
  if(b.bit.caught>T&&['talk','angry'].includes(S.st)&&!(ouch>0)&&!hOn()&&!S.bs&&!(S.pk>0)&&!S.nt&&!S.sh&&!S.king){
@@ -2646,6 +2750,7 @@ function showFace(X){
  }
  const q=comeback?.show;
  if(!q||mode!=='play'||pau||calmFX.matches||cut||S.over)return;
+ if(facadeFace(X))return true;
  if(anticsFace(X))return true;
  if(scornFace(X))return true;
  if(q.watched&&!ouch&&!hOn()&&S.st==='talk'&&!S.bs&&!S.nt&&!S.pk){
@@ -2713,7 +2818,7 @@ function outtakeHand(o,s,t,w){
 }
 function restoreShow(){
  if(!FB)return;
- for(const o of [FB.paper,FB.monocle,FB.tuft,FB.jeer,FB.banknote,FB.beckon,FB.gainProp,FB.hauntProp,FB.idleProp])if(o)o.visible=false;
+ for(const o of [FB.paper,FB.monocle,FB.tuft,FB.jeer,FB.banknote,FB.beckon,FB.gainProp,FB.hauntProp,FB.idleProp,FB.vanity,FB.tape,FB.sign,FB.tidy,FB.lensCloth])if(o)o.visible=false;
  if(FB.clearLens){FB.clearLens.visible=true;FB.clearLens=null}
 }
 function mishapBody(p){
@@ -2973,6 +3078,133 @@ function bitTarget(p,open){
   case 'shoes':return [.91+.27*j,-2.65,1.72];
  }
 }
+function primpClear(s){
+ return !S.mos.some(m=>!m.dead&&m.st!=='hide'&&m.st!=='dodge'&&
+  (m.bounty||s*(sPos(S.c,m.cheek??m.sp)?.[0]||0)>-.18));
+}
+function primpSide(){
+ const s=['zz','loud','aunt'].includes(cur)?-1:1;
+ return primpClear(-s)&&!primpClear(s)?-s:s;
+}
+// 手先伸到臉側，再往頭髮、鏡框、臉頰或假牙的位置移動。蚊子換邊就讓開。
+function primpTarget(p){
+ const {t,s}=p,beat=Math.sin(t*23);
+ p.close=primpClear(s);
+ if(!p.close)return [1.07+.13*beat,-2.89+.14*Math.sin(t*14),1.74];
+ const a=pul(.09,.32,.63,.81,t);
+ switch(cur){
+  case 'boss':return [1.52-.43*a+.23*beat,.79,1.48];
+  case 'zz':return [1.95-.5*a,-1.34+1.12*a,1.58];
+  case 'bus':return [1.76-.42*a,.92+.16*beat,1.08];
+  case 'sing':return [1.54-.32*a,-.24+.22*a,1.64];
+  case 'loud':return [1.45+.21*beat,-1.61,1.85];
+  case 'uncle':return [1.54-.47*a,-1.83+.26*a,1.74];
+  case 'aunt':return [1.62-.61*a,-1.58+.44*a+.16*beat,1.78];
+  default:return [1.52-.52*a,-1.02+.08*beat,1.77];
+ }
+}
+function vanityKit(){
+ const gold='#ffb71e',light='#fff4ad',ink='#3d1931',white='#fffdec',pink='#ff4783';
+ const a=[],row=(n,f)=>{for(let i=0;i<n;i++)a.push(f(i))};
+ switch(cur){
+  case 'boss':
+   a.push([GB,ink,0,.09,0,1.45,.16,.14],[GB,gold,0,.13,.05,1.39,.11,.07],
+    [gs,gold,.71,.089,0,.12,.11,.09],[gs,light,.71,.089,.06,.057]);
+   row(12,i=>[GB,ink,-.67+i*.09,-.13,0,.058,.39,.11,0,0,-.1]);break;
+  case 'zz':
+   a.push([GT,'#ec952c',0,0,0,.35,.35,.82],[GT,light,0,0,.1,.29,.29,.51],
+    [GB,'#ffc83c',.42,.3,0,.63,.18,.24,0,0,.24],[GB,light,.7,.38,0,.13,.18,.26,0,0,.24]);break;
+  case 'bus':
+   a.push([gy,pink,0,0,0,.32,.83,.32,0,0,1.57],[GB,'#8c1d4d',0,0,.34,1,.21,.07],
+    [GB,light,0,.03,.38,1.02,.07,.1]);
+   row(5,i=>[GT,i%2?'#ef2670':'#ff95b0',-.41+i*.205,0,0,.32,.32,.61,0,1.57]);break;
+  case 'sing':
+   a.push([GB,gold,0,.06,0,.5,.09,.09]);
+   for(const j of [-1,1])a.push([gs,gold,.37*j,0,0,.4,.31,.085],[gs,'#201342',.37*j,0,.04,.35,.28,.085],
+    [GB,'#ffb4ea',.37*j-.08,0,.125,.06,.37,.02,0,0,-.56],[GB,white,.37*j+.02,0,.13,.03,.22,.02,0,0,-.56]);
+   break;
+  case 'loud':
+   a.push([GB,ink,0,-.62,0,.13,.76,.15],[GT,pink,0,0,0,.582,.582,.7],
+    [GT,white,0,0,.055,.512,.512,.68],[GB,ink,0,-.17,0,.29,.47,.16],
+    [GB,'#6fdffb',0,-.15,.09,.23,.36,.05],[gs,pink,0,-.12,.13,.065]);break;
+  case 'uncle':
+   a.push([gs,'#9b2545',0,0,0,.64,.31,.15]);
+   for(const j of [-1,1]){
+    a.push([gs,pink,0,.202*j,0,.62,.145,.13]);
+    row(6,i=>[GB,j>0&&i===1?gold:white,(i-2.5)*.184,j*.124,.21-.018*(i-2.5)**2,.17,.195,.14,0,.16*(i-2.5)]);
+   }break;
+  case 'aunt':
+   a.push([gs,'#961e48',0,0,0,.58,.55,.14],[GT,gold,0,0,.09,.46,.435,.42],
+    [gs,'#ffd596',0,0,.14,.43,.408,.064],[gs,'#ffeff2',0,-.46,.21,.28,.1,.085]);break;
+  case 'top':
+   a.push([GB,gold,0,0,0,.85,.42,.1],[GB,'#fff867',0,0,.07,.39,.4,.06],
+    [GB,'#b96216',0,0,.11,.28,.08,.025],[GB,'#b96216',0,0,.11,.08,.29,.025]);
+   for(const j of [-1,1]){
+    a.push([gs,gold,j*.4,0,0,.22,.21,.056]);
+    row(3,i=>[gs,'#ac5312',j*.39,.107*(i-1),.057,.027]);
+   }
+ }
+ const item=build(a,O2);
+ if(cur==='aunt'){
+  item.split=build([[-.14,.18,.44,-.69],[.01,.006,.22,.57],[.07,-.22,.39,-.57],[.208,-.02,.34,.87]]
+   .map(([x,y,h,r])=>[GB,'#863935',x,y,.207,.046,h,.02,0,0,r]),0);
+  item.add(item.split);
+ }
+ if(['loud','sing','top'].includes(cur)){
+  const star=build([[gs,white,0,0,0,.07,.29,.05],[gs,white,0,0,0,.24,.055,.05]],0);
+  star.position.set(.45,cur==='loud'?.37:.22,.27);item.add(star);item.shine=star;
+ }
+ bodyG.add(item);
+ return item;
+}
+function primpHand(o,{s,w,t,close}){
+ const prop=FB.vanity??=vanityKit(),b=BD[CH.k],j=Math.sin(23*t),rub=w*pul(.17,.4,.68,.78,t);
+ o.updateMatrix();o.lo.updateMatrix();
+ prop.position.set(0,-b.arm[2]-.56*b.hd,.19).applyMatrix4(o.lo.matrix).applyMatrix4(o.matrix);
+ prop.position.z+=.61;prop.position.y+=.34;prop.position.x-=s*.09;
+ prop.rotation.set(-.1,-s*.1,s*(.18+.12*j));
+ prop.visible=true;prop.scale.setScalar(w*(cur==='aunt'?.93:1));
+ if(prop.split)prop.split.visible=t>.48;
+ if(prop.shine)prop.shine.scale.setScalar(.26+1.13*Math.max(0,j));
+ if(cur==='zz')prop.position.x+=s*.24;
+ if(cur==='bus'||cur==='zz')prop.rotation.z+=s*t*3;
+ if(cur==='boss')prop.rotation.z+=.48*s;
+ if(cur==='loud'&&close)prop.position.y+=.39;
+ if(!close){
+  // 視線留給目標。墨鏡還戴著時只取出擦鏡布，避免同時出現兩副。
+  if(cur==='sing'&&glO.on===1&&glG.visible){
+   prop.visible=false;
+   if(!FB.lensCloth){
+    FB.lensCloth=build([[GB,'#67dcd9',0,0,0,.96,.62,.06],[GB,'#fff6cd',0,.19,.04,.96,.07,.04],
+     [GB,'#cf6779',0,-.24,.039,.96,.063,.05]],O2);
+    bodyG.add(FB.lensCloth);
+   }
+   const cloth=FB.lensCloth;
+   cloth.visible=true;cloth.position.copy(prop.position);cloth.rotation.copy(prop.rotation);cloth.scale.copy(prop.scale);
+  }
+  return;
+ }
+ if(cur==='boss'){
+  for(const lock of hairS)for(const {m} of lock.segs)m.position.y+=.19*rub*(1+j);
+  prop.position.y+=.39;prop.position.x-=s*.23;
+ }else if(cur==='zz'){
+  const eye=eyeG.find(e=>e.s===s);
+  if(!FB.tape)FB.tape=build([[GB,'#ffcd39',0,0,0,.24,.59,.03],[GB,'#fffbc2',0,.01,.016,.13,.52,.02]],0);
+  const strip=FB.tape;
+  if(strip.parent!==eye.G)eye.G.add(strip);
+  strip.visible=true;strip.scale.setScalar(w*sm(.12,.31,t));strip.position.set(0,.34,.45);
+  strip.rotation.z=-s*.17;eye.l.rotation.x=e3(eye.l.rotation.x,-1.12,w*sm(.12,.33,t));
+ }else if(cur==='sing'&&glO.on===1&&glG.visible){
+  prop.visible=false;
+  unpose.push([glG,glG.rotation.clone()]);
+  glG.rotation.z=e3(glG.rotation.z,0,rub);
+  glG.position.y+=.085*rub;
+ }else if(cur==='uncle'||cur==='top'){
+  const pos=cur==='uncle'?mouG.localToWorld(V(0,0,.89)):head.localToWorld(V(s*.81,-.43,CH.hr+.09));
+  prop.position.lerp(bodyG.worldToLocal(pos),rub);
+  if(cur==='uncle')prop.scale.multiplyScalar(1-.55*sm(.52,.79,t));
+ }
+}
 function bitHand(o,p,open){
  const {kind,w,t,s}=p;
  if(kind==='daze'||kind==='bluff'||kind==='idle'&&open&&idleTrick[cur]==='nose')return;
@@ -3028,13 +3260,14 @@ function banterBody(){
  if(kind==='outtake'){if(open)return true;mishapBody(p)}
  for(const o of FB.A){
   if(!o.visible||kind!=='clap'&&o.s!==s&&!(jeer&&(cur==='zz'||cur==='uncle')))continue;
-  const [x,y,z]=special?bitTarget(p,open):jeer||wipe?tauntingHand(kind,t,o.s!==s):gestureTarget(kind,t),safe=open&&y>-2.24;
+  const [x,y,z]=kind==='primp'?primpTarget(p):special?bitTarget(p,open):jeer||wipe?tauntingHand(kind,t,o.s!==s):gestureTarget(kind,t),safe=open&&kind!=='primp'&&y>-2.24;
   const goal=[o.s*(safe?Math.max(2.06,x):x),safe?Math.min(-1.78,y):y,z];
   const a=reach(o,b.arm[0],b.arm[2],goal,[o.s*1.9,-1.25,.12]);
   unpose.push([o,o.rotation.clone()],[o.lo,o.lo.rotation.clone()]);
   o.quaternion.slerp(new T3.Quaternion().setFromEuler(new T3.Euler(a[0],0,a[1])),w);
   o.lo.quaternion.slerp(new T3.Quaternion().setFromEuler(new T3.Euler(a[2],0,a[3])),w);
   if(special)bitHand(o,p,open);
+  if(kind==='primp')primpHand(o,p);
   if(jeer)sneerHand(o,s,t,w);
   if(kind==='habit'&&!open)habitHand(o,s,t,w);
   if(kind==='outtake'&&!open)outtakeHand(o,s,t,w);
@@ -3046,7 +3279,78 @@ function banterBody(){
  }
  return true;
 }
+// 牆上只畫結果，不改傷害、招式或直播間人數。圖案改變時才重畫材質。
+const signSpot={
+ boss:[-1.93,3.43],zz:[1.98,3.51],sing:[-2.26,3.44],loud:[2,3.48],
+ uncle:[-2.17,3.44],aunt:[-1.96,3.41],top:[2.21,3.48]
+};
+function paintSign(c,n){
+ const bg={boss:'#552731',zz:'#114778',sing:'#2e1749',loud:'#241a38',uncle:'#166555',aunt:'#bd1638',top:'#231b31'}[cur];
+ const paper='#fff7dc',gold='#ffda69',red='#ff6459',mint='#81ffca',ink='#251427';
+ const box=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)};
+ const type=(v,x,y,h,f=paper)=>{
+  c.font='900 '+h+'px '+NF;c.fillStyle=f;c.textAlign='center';c.textBaseline='middle';
+  c.fillText(v,x,y,350);
+ };
+ const path=(pts,f,l)=>{
+  c.strokeStyle=f;c.lineWidth=l;c.lineJoin=c.lineCap='round';c.beginPath();
+  for(const [x,y] of pts)c.lineTo(x,y);
+  c.stroke();
+ };
+ box(0,0,384,210,ink);box(7,7,370,196,cur==='zz'?paper:gold);box(12,12,360,186,bg);
+ if(cur==='boss'||cur==='top'){
+  type(cur==='top'?'股 價':'業 績',192,54,66,gold);
+  for(let i=0;i<3;i++)box(27,103+i*33,330,3,'#ffffff42');
+  const line=[0,.24,.08,.55,.31,.92].map((a,i)=>[37+i*59,104+(n<2?1-a:a)*68]);
+  const color=n<2?mint:red,dir=n<2?-1:1;
+  for(let i=1;i<6;i++)line[i][1]+=dir*(n===0||n===4?1:n===2?-.36:-.18)*i;
+  const [x,y]=line[5];
+  path(line,color,14);path([[x-36,y+dir*2],[x,y],[x-3,y-dir*34]],color,13);
+ }else if(cur==='zz'){
+  type('工作進度',192,56,64);
+  box(28,105,328,70,ink);box(35,112,314,56,paper);
+  type('0 %',192,137,58,'#cb2031');
+ }else if(cur==='sing'){
+  type('歡 唱 評 分',192,51,53,'#ffafeb');type([100,88,59,12,1][n]+' 分',192,135,91,n>=3?red:gold);
+ }else if(cur==='loud'){
+  type(n?'直播中':'冷 場',192,52,59,n?red:paper);
+  type(n+' 人',192,133,89,n?mint:gold);
+ }else if(cur==='aunt'){
+  type('囍',95,97,126,gold);type('喜帖',258,100,82);
+  if(n>=2){
+   c.save();c.translate(210,117);c.rotate(-.29);box(-108,-56,216,112,paper);box(-103,-51,206,102,bg);
+   type('退件',0,-4,84);c.restore();
+  }
+ }else{
+  type('開票',135,49,65);type([88,19,9,7,1][n]+'票',129,132,n<2?71:91,gold);
+ }
+}
+function signTick(){
+ const play=mode==='play'&&!S.over&&!cut&&!frm&&!fs&&!S.king&&!FO;
+ const n=play?Math.min(4,Math.floor(S.hp/17)):0;
+ const t=play?T-(comeback?.bits.bit.bump??-1):1;
+ const wobble=calmFX.matches||t>.68?0:(1-t/.68)**2*Math.sin(23*t);
+ if(cur==='bus'){
+  const plaque=room.plaque;
+  if(plaque)plaque.rotation.z=.092*n+.16*wobble;
+  return;
+ }
+ if(!play||!FB||!signSpot[cur])return;
+ if(!FB.sign){
+  const [x,y]=signSpot[cur],tex=cv(384,210,()=>{});
+  FB.sign=pic(tex,cur==='uncle'?1.42:1.86,cur==='uncle'?1.09:1.02,x,y,-2.76);
+ }
+ const o=FB.sign,val=cur==='loud'?(S.vw??10):cur==='zz'?0:n;
+ if(o.value!==val){
+  const tex=o.material.map;
+  paintSign(tex.c.getContext('2d'),val);tex.needsUpdate=true;o.value=val;
+ }
+ o.rotation.z=(cur==='aunt'?-.09:0)+wobble*.123;
+ o.position.y=signSpot[cur][1]+wobble*.18;
+ o.visible=true;
+}
 function castBody(){
+ signTick();
  if(fixHair()||banterBody())return;
  const q=recovery;if(!q||!poseMix||!FB?.A||!signature[CH.k]||S.sh&&S.st==='talk'||S.pk>0)return;
  if(S.bs&&S.bs!=='wk'&&S.bs!=='stop')return;
@@ -3472,8 +3776,24 @@ function snapPrank(style,c,w,h,s){
   R.setScissorTest(false);R.setViewport(0,0,W,H);
  }
 }
-function playPrank(){
+// 只蓋在當下的相框。沿用勝利台詞的時段，仍會接回本場評語。
+function sealQuote(){
+ if(!photo||comeback.show.peekFrame||!S.n.ok||document.hidden||calmFX.matches||lastShow('seal')||rollLine()>.63)return;
+ const e=facade[cur]?.seal?.[0];
+ if(!e||!vHas(cur,e))return;
+ rememberAct(actID(e));
+ return e;
+}
+function stampCard(pic){
+ const o=document.createElement('span');
+ o.className='seal';o.setAttribute('aria-hidden','true');
+ o.innerHTML='<b>本人<br>獲勝</b><i></i>';
+ o.onanimationend=ev=>{if(ev.animationName==='badInk')o.remove()};
+ pic.appendChild(o);
+}
+function playPrank(quote){
  const pic=$('e').querySelector('.won .ph'),frame=comeback?.show.peekFrame;
+ if(pic&&quote?.kind==='seal'&&!calmFX.matches)return stampCard(pic);
  if(!pic||!frame||calmFX.matches)return;
  const o=document.createElement('span');
  o.className='sneak';o.setAttribute('aria-hidden','true');
@@ -4434,7 +4754,10 @@ CS.bus={n:'大媽',sk:'#fadfc8',tan:'#cc9163',ek:'#cc9163',lid:'#b27a55',lid2:'#
   pic(cv(256,300,(q,w,hh)=>{q.fillStyle='#fffdf6';q.fillRect(0,0,w,hh);q.fillStyle='#2f9f5a';q.fillRect(0,0,w,52);q.fillStyle='#fff';q.font='900 34px "Noto Sans TC",sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('路線圖',w/2,28);q.strokeStyle='#e8437a';q.lineWidth=9;q.lineJoin='round';q.beginPath();[[40,84],[40,250],[128,250],[128,96],[214,96],[214,262]].forEach(p=>q.lineTo(...p));q.stroke();for(const[x,y]of[[40,84],[40,138],[40,194],[40,250],[128,250],[128,172],[128,96],[214,96],[214,178],[214,262]]){q.beginPath();q.arc(x,y,10,0,7);q.fillStyle='#fff';q.fill();q.strokeStyle=INK;q.lineWidth=5;q.stroke()}}),2.1,2.46,-6.9,1.7,-6.76);
   pic(cv(256,300,(q,w,hh)=>{q.fillStyle='#ffd23f';q.fillRect(0,0,w,hh);q.fillStyle='#e8437a';q.save();q.translate(w/2,112);q.scale(1.5,1.5);q.fill(new Path2D('M0 44 C-72 -4 -44 -62 0 -26 C44 -62 72 -4 0 44Z'));q.restore();q.fillStyle=INK;q.font='900 52px "Noto Sans TC",sans-serif';q.textAlign='center';q.fillText('請讓座',w/2,240)}),2.1,2.46,7.3,1.7,-6.76);
   // 直桿上的牌子
-  const pl=cv(128,320,(q,w,hh)=>{q.fillStyle='#e8437a';q.fillRect(0,0,w,hh);q.strokeStyle='#fff';q.lineWidth=7;q.strokeRect(9,9,w-18,hh-18);q.fillStyle='#fff';q.font='900 84px "Noto Sans TC",sans-serif';q.textAlign='center';q.textBaseline='middle';[...'博愛座'].forEach((c,i)=>q.fillText(c,w/2,66+i*96))});room.add(build([[GB,'#fff',-2.62,3.35,-3.7,1,2.5,.12],[GB,K,-2.98,4.3,-3.7,.3,.16,.3],[GB,K,-2.98,2.4,-3.7,.3,.16,.3]],O2));pic(pl,.94,2.42,-2.62,3.35,-3.62);
+  const pl=cv(128,320,(q,w,hh)=>{q.fillStyle='#e8437a';q.fillRect(0,0,w,hh);q.strokeStyle='#fff';q.lineWidth=7;q.strokeRect(9,9,w-18,hh-18);q.fillStyle='#fff';q.font='900 84px "Noto Sans TC",sans-serif';q.textAlign='center';q.textBaseline='middle';[...'博愛座'].forEach((c,i)=>q.fillText(c,w/2,66+i*96))});const plaque=room.plaque=new T3.Group();
+  ad(plaque,-2.98,4.3,-3.7);
+  plaque.add(build([[GB,'#fff',.36,-.95,0,1,2.5,.12],[GB,K,0,0,0,.3,.16,.3],[GB,K,0,-1.9,0,.3,.16,.3]],O2));
+  plaque.add(pic(pl,.94,2.42,.36,-.95,.08));
   // 博愛座：兩個位子，椅套上印著字
   const bk=[[-1.2,.9,.2],[-1.32,1.27,.31],[-1.7,1.42,.37],[-6.8,1.44,.4]],ck=[[-1.14,.92,.22],[-1.27,1.31,.35],[-1.7,1.47,.42],[-2.68,1.48,.44],[-2.74,1.45,.4]],pr=cv(320,176,(q,w,hh)=>{q.fillStyle='#fffdf6';q.fillRect(0,0,w,hh);q.fillStyle='#e8437a';q.font='900 86px "Noto Sans TC",sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('博愛座',w/2,54);for(let i=0;i<4;i++){const x=43+i*78,y=136;q.fillStyle='#e8437a';q.beginPath();q.roundRect(x-29,y-31,58,62,9);q.fill();q.fillStyle=q.strokeStyle='#fff';q.lineWidth=7;q.lineCap='round';q.beginPath();q.arc(x-3,y-19,7,0,7);q.fill();q.beginPath();q.moveTo(x-3,y-8);q.lineTo(x-3,y+8);q.lineTo(x-8,y+24);q.moveTo(x-3,y+8);q.lineTo(x+4,y+24);q.stroke();q.beginPath();if(i===0){q.arc(x+3,y+1,8,0,7);q.fill()}else if(i===1){q.moveTo(x-2,y-4);q.lineTo(x+13,y+2);q.lineTo(x+13,y+24);q.stroke()}else if(i===2){q.arc(x+11,y-3,7,0,7);q.fill()}else{q.lineWidth=6;q.moveTo(x-13,y-12);q.lineTo(x+9,y+3);q.lineTo(x-2,y+6);q.stroke()}}});
   for(const s of[-1,1]){const e=LF_(bk,'#ef5b86',28,3,-2.72),c=LF_(ck,'#fffdf6',28,3,-2.72);e[2]=c[2]=s*1.52;Q.push(e,c,...[-3.5,-4.4,-5.3].map(y=>{const q=lap(bk,[[y,-.86,.86],[y-.07,-.86,.86]],'#c93c68',.03,10,-2.72);q[2]=s*1.52;return q}),...[-1,1].map(j=>{const q=lap(bk,den([[-2.8,j*.92-.05,j*.92+.05],[-5.6,j*.92-.05,j*.92+.05]],3),'#c93c68',.03,1,-2.72);q[2]=s*1.52;return q}));const g_=new T3.PlaneGeometry(2.2,1.2,14,1),p=g_.attributes.position;for(let i=0;i<p.count;i++){const u=Math.abs(p.getX(i)/1.48)**(1/.92);p.setZ(i,.44*Math.sqrt(1-u*u)**.92+.012)}ad(new T3.Mesh(g_,new T3.MeshBasicMaterial({map:pr})),s*1.52,-2.03,-2.72)}
@@ -6046,16 +6369,16 @@ const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ',bitN=(o,v,n)=>{for(let i=n-1;i>=0;i
 // ——— 沒網路也能玩：載過的都留著，按一下可以把全部的聲音都存起來（sw.js 負責在沒網路的時候拿出來用） ———
 const SWOK='serviceWorker'in navigator&&'caches'in window&&/github\.io$|^localhost$/.test(location.hostname),CN='bm',LIB=[...document.scripts].map(s=>s.src).filter(Boolean);let bip=null,offN=0,offP=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;if(!$('s').hidden&&stM==='t')stOn('t')});
-const vAll=()=>[...HDI,'fam','npc'].flatMap(k=>Array.from({length:VX.N[k]},(_,i)=>`v/${VV}/${k}${i}.mp3`)).concat(`v/${VV}/cast.webp`,replyURL,reactionURL,encounterURL,tauntURL,banterURL,heckleURL,scornURL,anticsURL,HDI.map(roomURL)),
+const vAll=()=>[...HDI,'fam','npc'].flatMap(k=>Array.from({length:VX.N[k]},(_,i)=>`v/${VV}/${k}${i}.mp3`)).concat(`v/${VV}/cast.webp`,replyURL,reactionURL,encounterURL,tauntURL,banterURL,heckleURL,scornURL,anticsURL,facadeURL,HDI.map(roomURL)),
  cput=async(c,u)=>{u=new URL(u,location.href).href;if(await c.match(u))return 1;const r=await fetch(u,{mode:'cors',credentials:'omit'});if(!r.ok)throw 0;await c.put(u,r);return 1},
  offSeed=async()=>{const c=await caches.open(CN);for(const q of await c.keys())if(/\/v\/\d+\//.test(q.url)&&!q.url.includes(`/v/${VV}/`))c.delete(q);const L=['./',...LIB,...[...document.querySelectorAll('link[rel=stylesheet]')].map(l=>l.href),...performance.getEntriesByType('resource').map(r=>r.name).filter(n=>/fonts\.gstatic\.com|\/v\/\d+\//.test(n))];for(const u of new Set(L))await cput(c,u).catch(()=>{});offChk()},
  offChk=async()=>{const c=await caches.open(CN);let n=0;const L=vAll();for(const u of L)if(await c.match(new URL(u,location.href).href))n++;offN=n/L.length;return offN},
  // 字型是一小包一小包的，要先把遊戲裡用到的字全部要一次
- fontAll=async()=>{await Promise.all([loadReplies(),loadReactions(),loadEncounters(),loadTaunts(),loadBanter(),loadHeckle(),loadScorn(),loadAntics()]);const t=[...new Set((document.documentElement.outerHTML+JSON.stringify(replyBook)+JSON.stringify(reactions)+JSON.stringify(encounters)+JSON.stringify(taunts)+JSON.stringify(banter)+JSON.stringify(heckle)+JSON.stringify(scorn)+JSON.stringify(antics)).match(/[^\x00-\x7f]/g)||[])].join('');for(let i=0;i<t.length;i+=60)await Promise.all(['900 20px "Noto Sans TC"','400 20px "WDXL Lubrifont TC"'].map(f=>document.fonts.load(f,t.slice(i,i+60)).catch(()=>{})));},
+ fontAll=async()=>{await Promise.all([loadReplies(),loadReactions(),loadEncounters(),loadTaunts(),loadBanter(),loadHeckle(),loadScorn(),loadAntics(),loadFacade()]);const t=[...new Set((document.documentElement.outerHTML+JSON.stringify(replyBook)+JSON.stringify(reactions)+JSON.stringify(encounters)+JSON.stringify(taunts)+JSON.stringify(banter)+JSON.stringify(heckle)+JSON.stringify(scorn)+JSON.stringify(antics)+JSON.stringify(facade)).match(/[^\x00-\x7f]/g)||[])].join('');for(let i=0;i<t.length;i+=60)await Promise.all(['900 20px "Noto Sans TC"','400 20px "WDXL Lubrifont TC"'].map(f=>document.fonts.load(f,t.slice(i,i+60)).catch(()=>{})));},
  offAll=f=>offP||(offP=(async()=>{try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();const c=await caches.open(CN),L=vAll();let n=0;await fontAll();for(const u of L){let ok=0;for(let j=0;j<3&&!ok;j++)ok=await cput(c,u).catch(()=>0);if(!ok)throw 0;offN=++n/L.length;f&&f(offN)}await offSeed();return 1}catch{return 0}finally{offP=null}})());
 if(SWOK){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(offSeed,4000)).catch(()=>{})}
 // ——— 面板：t 設定（選單）、p 暫停（打到一半） ———
-const offTx=()=>offN>=1?'全部都存好了，沒訊號也可以玩。':offP?`正在存，${Math.round(offN*100)}%`:'玩過的已經自動存起來。想連沒玩過的一起存，按下面這顆，大約 56 MB。',
+const offTx=()=>offN>=1?'全部都存好了，沒訊號也可以玩。':offP?`正在存，${Math.round(offN*100)}%`:'玩過的已經自動存起來。想連沒玩過的一起存，按下面這顆，大約 57 MB。',
  stOn=m=>{if(m==='t'){vStop(.009);talk=null}stM=m;const c=codeOut();$('s').innerHTML=`<div class="sp">${m==='p'?'<h2>暫停</h2>':'<h2>設定</h2><button type="button" class="tg x" data-a="ok">關掉</button>'}${m==='p'?`<p>${cdOf(CH.k).n}在旁邊等你。</p>`:''}<div class="c1">${volH()}</div><div class="c2">${m==='p'?'<div class="bt"><button type="button" class="rd" data-a="ok">繼續打</button><button type="button" data-a="re">這場重打</button><button type="button" data-a="home">回主選單</button></div>':`<h3>換手機</h3><p>抄下這組代碼，在新手機貼上，打贏過誰就接回來。照片帶不走。</p><div class="cc bt"><output>${c}</output><button type="button" data-a="cp">複製</button></div><div class="cc bt"><input type="text" placeholder="貼上舊的代碼" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" aria-label="舊的代碼"><button type="button" data-a="in">接回來</button></div><small id="cm" role="status"></small>${SWOK?`<h3>沒網路也能玩</h3><p id="of">${offTx()}</p><div class="br" id="ob" style="--v:${offN}"${offN>=1||!offP?' hidden':''}><i></i></div><div class="bt">${offN<1?'<button type="button" data-a="off">全部存起來</button>':''}${bip?'<button type="button" data-a="app">放到手機桌面</button>':''}</div>${bip?'':'<p>想從桌面直接打開：用瀏覽器的分享或選單，選「加入主畫面」。</p>'}`:''}`}</div></div>`;$('s').hidden=false;$('s').scrollTop=0},
  stOff=()=>{previewOff();$('s').hidden=true;$('s').innerHTML='';if(pau===1){pau=2;pauT=1.35;pauN=0}};let pauN=0;
 $('gr').onclick=()=>{au();stOn('t');if(SWOK)offChk().then(()=>{if(stM==='t'&&$('of')){$('of').textContent=offTx();if(offN>=1){const b=$('s').querySelector('[data-a=off]');b&&b.remove()}}})};
@@ -6284,15 +6607,12 @@ function dareTick(){
  if(calmFX.matches){if(FB.beckon)FB.beckon.visible=false;return}
  beckon(v.side,t);
 }
-function beckon(s,t,duel=false){
- let hand=FB.beckon;
- if(!hand){
-  const c=CH.h,trim=CH.lash?'#2fae7a':cur==='boss'?'#fff8ea':'#ffd466';
-  hand=FB.beckon=new T3.Group();bodyG.add(hand);hand.fingers=[];
+function fingerHand(c,sl,trim){
+  const hand=new T3.Group();hand.fingers=[];
   hand.add(build([[gs,c,0,-.015,0,.54,.56,.22],[GB,c,0,-.05,0,.8,.65,.31],
    [gs,c,-.54,.06,.07,.17,.43,.16,0,0,.7],[gs,c,-.77,.34,.07,.15],
    [gy,c,0,-.62,0,.33,.69,.27],[gy,trim,0,-.82,0,.42,.27,.39],
-   [gy,CH.sl,0,-3.16,0,.52,4.43,.48]],O2));
+   [gy,sl,0,-3.16,0,.52,4.43,.48]],O2));
   for(let i=0;i<4;i++){
    const len=[.44,.48,.425,.34][i];
    const joint=()=>build([[gy,c,0,len*.5,0,.119,len,.119],[gs,c,0,len,0,.123]],O2);
@@ -6300,6 +6620,13 @@ function beckon(s,t,duel=false){
    f.position.set((i-1.5)*.255,.29,0);tip.position.y=len;
    f.add(tip);hand.add(f);hand.fingers.push({f,tip});
   }
+  return hand;
+}
+function beckon(s,t,duel=false){
+ let hand=FB.beckon;
+ if(!hand){
+  hand=FB.beckon=fingerHand(CH.h,CH.sl,CH.lash?'#2fae7a':cur==='boss'?'#fff8ea':'#ffd466');
+  bodyG.add(hand);
  }
  const rise=sm(0,.32,t),turn=sm(.59,1.04,t),back=sm(2,2.46,t);
  const curl=pul(1,1.22,1.31,1.52,t)+pul(1.53,1.73,1.82,2,t);
@@ -6335,7 +6662,8 @@ function guardTalk(){
  if(T-guard.at>3.4){guard.pending=false;return}
  if(vo&&vo===guard.clip||talk?.c==='parry'&&!talk.v&&talk.a<talk.D)return;
  guard.pending=false;clearTimeout(thT);
- speak(guardLine(guard.kind),.25,0,{c:'parry',t:.08});
+ const remark=guard.answer&&facade[cur]?.clean?.[guard.fuss==='peel'?1:0];
+ speak(remark&&vHas(cur,remark)?remark:guardLine(guard.kind),.25,0,{c:'parry',t:.08});
  guard.clip=talk?.v;mmT=1.15;
 }
 function catchPalm(dx,dy,x,y){
@@ -6348,8 +6676,10 @@ function catchPalm(dx,dy,x,y){
  const gap=guard?T-guard.at:Infinity,combo=gap<1.04;
  const streak=combo?Math.min(5,guard.streak+1):1,same=combo&&guard.side===side;
  const kind=combo?(same?0:1):gap<6?2:-1;
- guard={at:T,side,streak,kind,pending:true,clip:guard?.clip};
+ const answer=guard?.dared&&!combo,turn=((guard?.turn??-1)+1)%fusses.length;
+ guard={at:T,side,streak,kind,pending:true,clip:guard?.clip,answer,turn,fuss:fusses[turn]};
  const hold=combo?.76+.105*streak:.37;
+ guard.delay=hold+.42;
  const from=parry&&his.visible?{p:his.position.clone(),q:his.quaternion.clone()}:null;
  parry={at:T,side,tilt,hold,streak,same,from,high:Math.max(-.16,Math.min(.19,(c.y-y)/c.r*.28)),impact:false};
  mmT=1.15;guardTalk();
@@ -6358,6 +6688,7 @@ function catchPalm(dx,dy,x,y){
 function lowerPalms(){
  hideDare();
  if(FB?.offhand)FB.offhand.visible=false;
+ if(FB?.tidy)FB.tidy.visible=false;
  guard=null;parry=null;handT=0;ptr=null;my.visible=false;
  his.visible=false;his.position.set(0,-7,1.5);his.quaternion.identity();his.scale.setScalar(1.35);
 }
@@ -6386,12 +6717,75 @@ function moteInk(q,t,r){
  }
  g.restore();
 }
+// 架住玩家的手後才用的表演。新手勢隨時讓給下一掌，不延長架擋時間。
+const fusses=['spray','wipe','peel'];
+function tidyKit(){
+ const kit=new T3.Group();
+ const trim=CH.lash?'#2fae7a':cur==='boss'?'#fff8ea':'#ffd466';
+ kit.palm=fingerHand(CH.h,CH.sl,trim);
+ kit.other=fingerHand(CH.h,CH.sl,trim);
+ kit.player=fingerHand('#ffd2ae','#e9f1ff','#fff');
+ const blue='#17688f',mint='#5bf3dd',white='#fffdf2';
+ kit.spray=build([[gy,mint,0,0,0,.312,.81,.312],[gs,mint,0,.34,0,.31,.21,.31],
+  [gy,white,0,0,0,.321,.52,.321],[gy,blue,0,.57,0,.16,.18,.16],
+  [GB,blue,0,0,.34,.35,.089,.055],[GB,blue,0,0,.34,.094,.34,.055]],O2);
+ kit.pump=build([[gy,white,0,0,0,.077,.23,.077],[GB,white,-.17,.14,0,.7,.127,.14],[GB,blue,-.5,.14,0,.08,.15,.18]],O2);
+ kit.spray.add(kit.pump);
+ kit.spritz=build(Array.from({length:9},(_,i)=>[gs,i%2?mint:white,-i*.123,(i%3-1)*i*.039,.1,.09,.048,.04,0,0,.09*(i%3-1)]),0);
+ kit.spray.add(kit.spritz);
+ kit.cloth=build([[GB,white,0,0,0,1.16,.93,.11],[GB,'#ff6475',0,-.33,.064,1.16,.071,.03],
+  [GB,'#ff6475',0,.33,.064,1.16,.071,.03],[GB,'#ffd3aa',-.37,.02,.075,.085,.94,.05],
+  [gs,'#ca9364',.26,.08,.09,.19,.142,.02],[gs,'#ca9364',.07,-.12,.09,.081,.067,.02]],O2);
+ kit.add(kit.palm,kit.other,kit.player,kit.spray,kit.cloth);
+ bodyG.add(kit);
+ return kit;
+}
+function tidyHands(){
+ if(!guard||!victor||ptr||parry||victor.invite||document.hidden||calmFX.matches||!FB)return;
+ const t=(T-guard.at-guard.delay)/1.19;
+ if(t<=0||t>=1)return;
+ const o=FB.tidy??=tidyKit(),{palm,player,other,spray,cloth,pump,spritz}=o;
+ const s=guard.side,peel=guard.fuss==='peel',wipe=guard.fuss==='wipe';
+ const u=sm(.19,.74,t),beat=Math.sin(t*24),w=pul(0,.17,.76,1,t);
+ const c=cam.worldToLocal(head.getWorldPosition(V())),r=CH.hr,k=1+1.59*r/c.z;
+ const pos=cam.localToWorld(c.clone().add(V(0,(-.83-1.67*(1-w))*r,0)).multiplyScalar(k));
+ o.position.copy(bodyG.worldToLocal(pos));
+ o.quaternion.copy(bodyG.getWorldQuaternion(q1).invert()).multiply(cam.quaternion);
+ o.scale.setScalar(.54*r*k);o.scale.x*=s;o.visible=true;
+ palm.visible=!peel;player.visible=peel;cloth.visible=wipe;spray.visible=!peel&&!wipe;
+ const hand=peel?player:palm;
+ hand.position.set(peel?-.25:wipe?-.07:-.53,.02,0);hand.rotation.z=peel?.03:-.28;
+ const lift=peel?.32*Math.abs(Math.sin(u*4*Math.PI)):0;
+ for(const [i,{f,tip}] of hand.fingers.entries()){
+  const bend=peel?sm(i,i+.91,4*u):0;
+  f.rotation.x=1.6*bend;tip.rotation.x=1.42*bend;f.rotation.z=(1.5-i)*.105;
+ }
+ for(const [i,{f,tip}] of other.fingers.entries()){
+  f.rotation.x=peel&&i===0?.17:1.43;tip.rotation.x=peel&&i===0?.39:1.19;
+ }
+ other.scale.x=-1;
+ if(peel){
+  other.position.set(-.04+1.15*u,.58+lift,.62);
+  other.rotation.set(.04,.28,1.91);
+ }else if(wipe){
+  cloth.position.set(.04+.37*beat,.3+.13*Math.cos(24*t),.46);
+  cloth.rotation.z=.23+.15*beat;
+  other.position.copy(cloth.position).add(V(.7,-.47,.29));other.rotation.set(.2,.5,.94);
+ }else{
+  const f=(t*3.7)%1;
+  spray.position.set(.77,-.03,.44);spray.rotation.z=.25;
+  other.position.set(1.09,-.45,.22);other.rotation.set(.12,-.2,.32);
+  pump.position.y=.78-.14*Math.sin(f*Math.PI);
+  spritz.position.set(-.63-.31*f,pump.position.y+.14,0);spritz.scale.setScalar(pul(0,.22,.65,1,f));
+ }
+}
 function catchHands(){
- for(const o of [my,his,his2,phG,prop,prop2,FB?.offhand])if(o)o.visible=false;
+ for(const o of [my,his,his2,phG,prop,prop2,FB?.offhand,FB?.tidy])if(o)o.visible=false;
  partingVoice();guardTalk();
  dareTick();
  const q=parry;
  if(!q){
+  tidyHands();
   if(ptr&&!ptr.done){
    const h=HC(),p=V(ptr.x/W*2-1,1-ptr.y/H*2,.5).unproject(cam).sub(cam.position);
    my.position.copy(cam.position).addScaledVector(p,(3-cam.position.z)/p.z);
@@ -6402,7 +6796,7 @@ function catchHands(){
   return;
  }
  const t=T-q.at,s=q.side,still=calmFX.matches;
- if(t>q.hold+.42){parry=null;his.position.set(0,-7,1.5);return}
+ if(t>q.hold+.42){parry=null;his.position.set(0,-7,1.5);return tidyHands()}
  if(t>=.085&&!q.impact){
   q.impact=true;ns(.52,.053,2350,.66);tn(265,76,.095,.29,'triangle');
  }
@@ -6485,7 +6879,7 @@ function tauntCam(p,l){
  cam.setViewOffset(W,H,(W*.5-cx)*a,(H*.5-cy)*a,W,H);
 }
 
-const fin=()=>{shown=true;mmN=7;mmT=parry?1.15:.5;const w=S.over==='win',sb=(w&&performanceWin())||stageResult()||(w&&photo&&VX[cur].sob?say_('sob'):null);
+const fin=()=>{shown=true;mmN=7;mmT=parry?1.15:.5;const w=S.over==='win',sb=(w&&performanceWin())||(w&&sealQuote())||stageResult()||(w&&photo&&VX[cur].sob?say_('sob'):null);
  if(w&&sb){
   const round=comeback;
   setTimeout(()=>shown&&round===comeback&&mode==='fin'&&!document.hidden&&!$('e').classList.contains('dinner')&&playEnd(sb),450);
@@ -6495,7 +6889,7 @@ const fin=()=>{shown=true;mmN=7;mmT=parry?1.15:.5;const w=S.over==='win',sb=(w&&
   comeback.queue=null;
   victor={parting:sb,k:CH.k,s:recovery?.s||1,f:.6,u:1,v:1,headID:0,armID:8,mood:'taunt',t:T};
   $('e').classList.add('taunt');
- }if(w){tpC=0;rec[cur]=(rec[cur]??(done[cur]?1:0))+1;los[cur]=0;done[cur]=photo||1;try{localStorage.slapN=JSON.stringify(rec);localStorage.slap=JSON.stringify(done)}catch{}}else los[cur]=(los[cur]||0)+1;const nx=cur==='top'?0:!left_()&&!done.top?'top':OR[OR.indexOf(cur)+1]||OR.find(k=>!done[k]);if(nx==='top')castLoad();vKeep(cur,'npc',w&&(cur==='top'?'fam':nx||OR[0]));const mg=(n.fat*4.8+.4).toFixed(1);$('e').classList.remove('dinner');resultCard(w,n,sb,nx,mg);if(w)playPrank();$('e').hidden=false;$('e').scrollTop=0;$('e').querySelector('section').focus({preventScroll:true});$('e').onclick=e=>{const b=e.target.closest('button');if(!b)return;au();if('d' in b.dataset){vWait(dinGo,'fam');return}if('n' in b.dataset){const k=nx||OR[0];vWait(()=>{cur=k;photo='';startG()},k);return}wtF=null;shown=false;if('t' in b.dataset){toTitle();return}photo='';reset()}};
+ }if(w){tpC=0;rec[cur]=(rec[cur]??(done[cur]?1:0))+1;los[cur]=0;done[cur]=photo||1;try{localStorage.slapN=JSON.stringify(rec);localStorage.slap=JSON.stringify(done)}catch{}}else los[cur]=(los[cur]||0)+1;const nx=cur==='top'?0:!left_()&&!done.top?'top':OR[OR.indexOf(cur)+1]||OR.find(k=>!done[k]);if(nx==='top')castLoad();vKeep(cur,'npc',w&&(cur==='top'?'fam':nx||OR[0]));const mg=(n.fat*4.8+.4).toFixed(1);$('e').classList.remove('dinner');resultCard(w,n,sb,nx,mg);if(w)playPrank(sb);$('e').hidden=false;$('e').scrollTop=0;$('e').querySelector('section').focus({preventScroll:true});$('e').onclick=e=>{const b=e.target.closest('button');if(!b)return;au();if('d' in b.dataset){vWait(dinGo,'fam');return}if('n' in b.dataset){const k=nx||OR[0];vWait(()=>{cur=k;photo='';startG()},k);return}wtF=null;shown=false;if('t' in b.dataset){toTitle();return}photo='';reset()}};
 // ===== 主迴圈 =====
 let last=0;let snT=0;const snore=dt=>{if(!CH.sleepy||mode!=='play'||S.pk>0||S.st!=='talk')return snT=.1;if(vo){snT=Math.max(snT,.35);return}if((snT-=dt)<=0){snT=2.4;ns(.13,.75,260,1.5);tn(62,48,.7,.1,'sawtooth');tn(420,250,.8,.03,'sine',1.05)}};
 function tick(rd){restoreCast();T+=rd;cd-=rd;vTick(rd);roomTick();if(mode==='pro'){proTick(rd);return}if(mode==='din'){dinTick(rd);return}if(shoT>0&&(shoT-=rd)<=0)shoot();let dt=rd;if(hs>0){hs-=rd;dt=0;if(hs<=0&&sq0){letgo(sq0.vi,sq0.dir,sq0.P)}}else if(sl>0){sl-=rd;dt=rd*.24}

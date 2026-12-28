@@ -269,6 +269,44 @@ const prank=pickPrank('');
 quips[cur].stillWins=3;
 verify(prank&&prank!==pickPrank(''),'photo prank rotation');
 again();
+const pack16=VB[cur][16],book16=facade[cur];
+verify(vAll().includes(facadeURL)&&vAll().includes('v/'+VV+'/'+cur+'16.mp3'),'offline facade');
+for(const e of Object.values(book16).flat()){
+ speak(e,.2,0,{c:'s'});
+ verify(e.facade&&vo===talk.v&&vo.s.buffer===pack16&&vo.o+e[2]<pack16.duration,'facade audio');
+ verify(mOf(e).length===e[0].replace(/[^一-鿿]/g,'').length&&exOf(e).length===e.f.length,'facade face');
+}
+again();
+verify(!facadeLine('aside',.2)&&facadeLine('aside',10),'aside window');
+S.hp=25;verify(!facadeLine('spin',10),'phase change');
+S.hp=0;
+delete VB[cur][16];verify(!facadeLine('aside',10),'facade still loading');VB[cur][16]=pack16;
+const quiet=book16.aside[0];
+speak(quiet,.2,0,{c:'s'});talk.a=.23;
+verify(facadeFace(MX.slice())&&facadeTurn(quiet)>.18,'mutter');
+onBitEvent('none');
+verify(talk.busted===.23&&!facadeLine('aside',10),'caught muttering');
+again();
+S.hp=68;
+const beforePrimp=JSON.stringify(S),actor=comeback.bits;
+startGesture(actor,'primp');T+=.59;
+verify(banterBody()&&facadeFace(MX.slice())&&FB.vanity,'primp');
+signTick();
+verify(cur==='bus'?room.plaque.rotation.z>0:FB.sign.visible,'scenery');
+restoreCast();
+verify(!FB.vanity.visible&&!FB.tape?.visible&&!FB.sign?.visible&&!FB.lensCloth?.visible&&JSON.stringify(S)===beforePrimp,'primp cleanup');
+S.st='wind';verify(!currentGesture()&&!facadeLine('spin',10),'urgent');
+again();
+const savedPhoto=photo;
+const savedCount=S.n.ok;
+S.n.ok=1;photo='photo';comeback.stage.log=[];beatNo=42;
+verify(sealQuote()===book16.seal[0],'seal rotation');
+comeback.show.peekFrame='wink';verify(!sealQuote(),'one prank');
+photo=savedPhoto;S.n.ok=savedCount;
+const frame=document.createElement('figure');
+stampCard(frame);
+verify(frame.querySelector('.seal b').textContent==='本人獲勝'&&photo===savedPhoto,'photo preserved');
+again();
 const acts=[];
 for(let i=0;i<3;i++){
  castHit({show:true,hp:10},.2,0);
@@ -301,12 +339,16 @@ const old=vo,stats=JSON.stringify(S.n),h=HC();
 doSlap([],1,0,h.x,h.y,1);
 verify(vo!==old&&talk.c==='parry'&&parry&&S.bowl===0&&JSON.stringify(S.n)===stats,'block');
 const frozen=JSON.stringify([S.n,S.bowl,S.hp,S.t,localStorage.bmReplies]);
-vStop();talk=null;T+=2.6;catchHands();catchHands();T+=.5;catchHands();
+T+=1.24;catchHands();
+verify(guard.fuss==='spray'&&FB.tidy.visible&&FB.tidy.spray.visible,'spray');
+vStop();talk=null;T+=1.36;catchHands();catchHands();T+=.5;catchHands();
+verify(!FB.tidy.visible,'tidy timeout');
 verify(victor.invite&&FB.beckon?.visible,'peek');
 T+=.56;catchHands();
 verify(talk?.c==='dare'&&show.dare.includes(vo?.e),'beckon');
 doSlap([],1,0,h.x,h.y,1);
 verify(talk?.c==='parry'&&!victor.invite&&!FB.beckon.visible&&parry,'interrupt dare');
+verify(guard.fuss==='wipe'&&talk.e===book16.clean[0],'wipe reply');
 for(const n of [2,3]){
  T+=.2;doSlap([],-1,0,h.x,h.y,1);
  T+=n===2?.2:.64;catchHands();
@@ -318,8 +360,16 @@ verify(!guard.pending,"guard reply flushed");
 vStop();talk=null;T+=3.1;catchHands();catchHands();T+=1;catchHands();
 verify(talk?.c==='dare'&&vo?.e===extra.cuff[1]&&!FB.offhand.visible,'cuff reply');
 verify(JSON.stringify([S.n,S.bowl,S.hp,S.t,localStorage.bmReplies])===frozen,'frozen');
+vStop();talk=null;
+for(const name of ['wipe','peel']){
+ doSlap([],1,0,h.x,h.y,1);
+ T+=1.21;catchHands();
+ verify(guard.fuss===name&&FB.tidy.visible&&(name==='wipe'?FB.tidy.cloth.visible:FB.tidy.player.visible),name);
+ vStop();talk=null;
+}
+verify(JSON.stringify([S.n,S.bowl,S.hp,S.t,localStorage.bmReplies])===frozen,'post-block stats');
 again();
-verify(!talk&&!vo&&!parry&&!victor&&!FB.offhand?.visible&&!stageResult(),'restart');
+verify(!talk&&!vo&&!parry&&!victor&&!FB.offhand?.visible&&!FB.tidy?.visible&&!stageResult(),'restart');
 hit('low');S.over='win';mode='fin';photo='';fin();
 verify(lines.low.some(e=>e[0]===$('e').querySelector('.quip')?.textContent),'win');
 again();
@@ -340,7 +390,7 @@ def main():
             page.evaluate("""k=>{__t.go(k==='top2'?'top':k);if(k==='top2')__t.form2()}""", k)
             page.wait_for_function("__t.vOn() && __t.vRdy() && __t.VB[__t.cur]?.filter(Boolean).length===__t.VX.N[__t.cur]")
             page.evaluate("__t.check()")
-            print(k, "配音配對、改口、記仇、戰況、手勢、評語、語音時機、稀有照片、偷懶、再戰和連續架擋通過", flush=True)
+            print(k, "配音配對、改口、記仇、戰況、手勢、評語、語音時機、稀有照片、偷懶、再戰、假笑、補妝、場景、歪章和架擋後動作通過", flush=True)
         page.unroute_all(behavior="wait")
         browser.close()
 

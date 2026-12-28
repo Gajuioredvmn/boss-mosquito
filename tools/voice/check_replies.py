@@ -58,7 +58,7 @@ def check_lips(text, encoded, duration, alphabet, n_finals, name):
         check(start * .02 < duration and end * .02 <= duration + .04, name, "嘴型超時")
 
 
-def check_actor(key, rows, reactions, encounters, taunts, banter, heckle, scorn, antics, folder, alphabet, n_finals, seen):
+def check_actor(key, rows, reactions, encounters, taunts, banter, heckle, scorn, antics, facade, folder, alphabet, n_finals, seen):
     ids = {row[0] for row in rows}
     check(len(rows) == len(ids) == 200 and ids == set(range(200)), key, "編號應從 0 到 199")
     check({row[1] for row in rows} == TAGS, key, "情境分類不完整")
@@ -81,7 +81,10 @@ def check_actor(key, rows, reactions, encounters, taunts, banter, heckle, scorn,
     antics_counts = Counter(gain=2, daze=2, bluff=2, haunt=2)
     check(Counter(row[0] for row in antics) == antics_counts, key, "第 15 包情境或句數有誤")
     check(all(len(row) == 6 for row in antics), key, "第 15 包配音欄位有誤")
-    for part, extra in ((9, reactions), (10, encounters), (11, taunts), (12, banter), (13, heckle), (14, scorn), (15, antics)):
+    facade_counts = Counter(aside=2, primp=1, spin=2, clean=2, seal=1)
+    check(Counter(row[0] for row in facade) == facade_counts, key, "第 16 包情境或句數有誤")
+    check(all(len(row) == 6 for row in facade), key, "第 16 包配音欄位有誤")
+    for part, extra in ((9, reactions), (10, encounters), (11, taunts), (12, banter), (13, heckle), (14, scorn), (15, antics), (16, facade)):
         check(all(row[2] // 1000 == part for row in extra), key, f"第 {part} 包音檔位置錯誤")
     for row in taunts + banter:
         check(len(row) in (6, 7), key, "第 11 或 12 包配音欄位有誤")
@@ -93,7 +96,7 @@ def check_actor(key, rows, reactions, encounters, taunts, banter, heckle, scorn,
             first = sum(alphabet.index(c) for c in lips[:split+1:4]) * .02
             check(0 < start <= first < duration, text, "短版起點超出範圍")
     groups = defaultdict(list)
-    for number, tag, text, at, duration, lips, acting in rows + [[None, *r[:6]] for r in reactions + encounters + taunts + banter + heckle + scorn + antics]:
+    for number, tag, text, at, duration, lips, acting in rows + [[None, *r[:6]] for r in reactions + encounters + taunts + banter + heckle + scorn + antics + facade]:
         name = f"{key} {tag} {text}"
         if number is not None:
             check((tag == "rare") == (86 <= number <= 91), name, "彩蛋貼紙對應錯誤")
@@ -106,7 +109,7 @@ def check_actor(key, rows, reactions, encounters, taunts, banter, heckle, scorn,
         check(len(acting) == len(parts), name, "台詞分段和表情數量不同")
         check(re.fullmatch(f"[a-zA-D{extra}]+", acting), name, "有其他角色專用的表情")
         groups[int(at // 1000)].append((at % 1000, duration, name))
-    check(set(groups) == {5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15}, key, "音檔編號錯誤")
+    check(set(groups) == {5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16}, key, "音檔編號錯誤")
     for part, intervals in sorted(groups.items()):
         sound = decode(folder / f"{key}{part}.mp3")
         prev = None
@@ -147,6 +150,8 @@ def main():
     scorn = json.loads((folder / scorn_file).read_text(encoding="utf-8"))
     antics_file = re.search(r'anticsURL=`v/\$\{VV\}/([\w.-]+)`', src)[1]
     antics = json.loads((folder / antics_file).read_text(encoding="utf-8"))
+    facade_file = re.search(r'facadeURL=`v/\$\{VV\}/([\w.-]+)`', src)[1]
+    facade = json.loads((folder / facade_file).read_text(encoding="utf-8"))
     suffix = re.search(r'roomURL=k=>`v/\$\{VV\}/scene-\$\{k\}(\d+\.mp3)`', src)[1]
     alphabet = re.search(r'const VC="([^"]+)"', src)[1]
     n_finals = len(ast.literal_eval(re.search(r'MFN=(\[.*?\])', src)[1]))
@@ -155,11 +160,11 @@ def main():
     check(len(seen) > 1000, "VX", "請檢查原配音格式")
     book = json.loads((folder / manifest).read_text(encoding="utf-8"))
     rooms = json.JSONDecoder().raw_decode(src.split("const roomCues=", 1)[1])[0]
-    check(set(book) == set(reactions) == set(encounters) == set(taunts) == set(banter) == set(heckle) == set(scorn) == set(antics) == set(rooms) == ACTORS, manifest, "八位對手應各有一套回嘴和場景音")
+    check(set(book) == set(reactions) == set(encounters) == set(taunts) == set(banter) == set(heckle) == set(scorn) == set(antics) == set(facade) == set(rooms) == ACTORS, manifest, "八位對手應各有一套回嘴和場景音")
     for key in sorted(ACTORS):
-        check_actor(key, book[key], reactions[key], encounters[key], taunts[key], banter[key], heckle[key], scorn[key], antics[key], folder, alphabet, n_finals, seen)
+        check_actor(key, book[key], reactions[key], encounters[key], taunts[key], banter[key], heckle[key], scorn[key], antics[key], facade[key], folder, alphabet, n_finals, seen)
         check_room(key, rooms[key], folder / f"scene-{key}{suffix}")
-        print(key, "200 句回嘴、138 句情境反應、2 段場景循環通過檢查")
+        print(key, "200 句回嘴、146 句情境反應、2 段場景循環通過檢查")
 
 
 if __name__ == "__main__":

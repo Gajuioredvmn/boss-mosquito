@@ -1,4 +1,4 @@
-"""測試三組配對、跨場輪替、部位結算及輸掉後的架擋。執行 python tools/check_taunts.py。"""
+"""測試配音配對、跨場記憶、戰況、挑釁手勢、結算和架擋。執行 python tools/check_taunts.py。"""
 import shutil
 from pathlib import Path
 
@@ -64,6 +64,78 @@ for(let i=0;i<3;i++){
  verify(hit('low').flip==null,'one reply only');
 }
 again();
+const plus=banter[cur],plusBuffer=VB[cur][12];
+verify(vAll().includes(banterURL)&&vAll().includes('v/'+VV+'/'+cur+'12.mp3'),'offline banter');
+for(const e of Object.values(plus).flat().flatMap(e=>e.short?[e,e.short]:[e])){
+ speak(e);
+ verify(e.banter&&vo===talk.v&&vo.s.buffer===VB[cur][12]&&vo.o+e[2]<vo.s.buffer.duration,'banter audio');
+ verify(mOf(e).length===e[0].replace(/[^一-鿿]/g,'').length&&exOf(e).length,'banter face');
+}
+again();
+hit('left',1);hit('left',1);hit('right',0);hit('right',0);hit('right',0);
+endQuips(false);again();
+verify(comeback.bits.zone==='right'&&JSON.parse(localStorage.bmReplies)[cur].zone==='right','memory');
+const initial=JSON.stringify(S);
+banterTick(comeback.bits);
+verify(comeback.bits.pose.kind==='guard'&&comeback.bits.pose.side===1,'opening');
+verify(JSON.stringify(S)===initial,'guard changes play');
+delete VB[cur][12];
+verify(!banterCue(9),'unloaded');
+VB[cur][12]=plusBuffer;
+const hc=HC(),m=__t.spawn('n',{sp:2,x:{st:'suck',fat:.35}});
+doSlap([m.id],1,0,hc.x,hc.y,1);
+verify(S.n.ok===1&&S.hp>0&&!comeback.bits.pose,'guard blocks hit');
+again();hit('left');verify(banterCue(8)?.kind!=='same','other side');
+hit('right');verify(banterCue(8)===plus.same[0],'same side');
+for(const i of [0,1]){
+ again();
+ speak(plus.bait[i],.3,0,{c:'s'});
+ hit('left');hit('low');
+ verify(banterCue(9)?.kind!=='echo','unfinished');
+ vStop();
+ verify(!comeback.bits.pair,'cancelled');
+ again();
+ speak(plus.bait[i],.3,0,{c:'s'});
+ vo.s.onended();talk=null;
+ hit('left');
+ verify(banterCue(9)?.kind!=='echo','too early');
+ hit('low');
+ verify(!banterCue(.01)&&banterCue(9)===plus.echo[i],'paired');
+ const short=plus.echo[i].short;
+ if(short)verify(banterCue(short[2]+.01)===short,'short answer');
+ speak(banterCue(9),.3,0,{c:'retort'});
+ verify(!comeback.bits.pair&&!banterCue(9),'one answer');
+}
+again();
+kEv('none');verify(!comeback.bits.due.miss,'one miss');
+kEv('miss');verify(banterCue(6)===plus.miss[0],'two misses');
+kEv('hit');verify(!banterCue(6),'reset misses');
+kEv('miss');kEv('none');
+S.st='whiff';S.tm=.5;S.prov=1;
+whiffVoice();
+verify(vo?.e===plus.miss[0],'miss playback');
+again();
+kEv('dodge',0);verify(!perfectLine(6),'ordinary');
+kEv('dodge',1);verify(perfectLine(6)===plus.perfect[0],'perfect');
+kEv('hurt');castReset(true);S.hp=100;S.n.ok=1;S.bowl=3;
+verify(!performanceWin(),'damage across forms');
+for(const bowl of [1,3]){
+ again();S.bowl=bowl;S.hp=100;S.n.ok=1;S.over='win';mode='fin';
+ const kind=bowl===1?'comeback':'clean';
+ fin();
+ verify($('e').querySelector('.quip')?.textContent===plus[kind][0][0],kind);
+}
+again();S.combo=3;hit('high');
+verify(banterCue(6)===plus.run[0],'combo');
+for(const kind of ['guard','roll','clap','tap','rub','habit']){
+ startGesture(comeback.bits,kind);
+ T+=.52;const raw=JSON.stringify(S);
+ verify(currentGesture()?.kind===kind&&banterBody(),'motion '+kind);
+ restoreCast();
+ verify(JSON.stringify(S)===raw&&!FB.habitProp?.visible,'restore');
+ S.st='wind';verify(!currentGesture(),'yield');S.st='talk';
+}
+again();
 const acts=[];
 for(let i=0;i<3;i++){
  castHit({show:true,hp:10},.2,0);
@@ -115,9 +187,9 @@ def main():
         page.locator("#s [data-a=ok]").tap()
         for k in "boss zz bus sing loud uncle aunt top top2".split():
             page.evaluate("""k=>{__t.go(k==='top2'?'top':k);if(k==='top2')__t.form2()}""", k)
-            page.wait_for_function("__t.vOn() && __t.vRdy() && __t.VB[__t.cur]?.filter(Boolean).length===12")
+            page.wait_for_function("__t.vOn() && __t.vRdy() && __t.VB[__t.cur]?.filter(Boolean).length===__t.VX.N[__t.cur]")
             page.evaluate("__t.check()")
-            print(k, "配音配對、輪替、結算、架擋通過", flush=True)
+            print(k, "配音配對、記仇、戰況、手勢、結算、架擋通過", flush=True)
         page.unroute_all(behavior="wait")
         browser.close()
 

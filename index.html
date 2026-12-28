@@ -77,6 +77,11 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #e .ph{position:relative;flex:none;width:42%;max-width:163px;border:6px solid white;outline:3px solid var(--k);background:white;transform:rotate(4deg);box-shadow:4px 4px 0 var(--k);animation:pinUp .42s .11s backwards}
 #e .ph:before{content:"";position:absolute;width:47%;height:17px;background:#f3d793c7;top:-12px;left:27%;transform:rotate(-10deg);clip-path:polygon(0 5%,100% 0,97% 35%,100% 67%,97% 92%,0 100%,3% 69%,0 40%,3% 23%)}
 #e .ph img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border:1.5px solid var(--k)}
+#e .won .ph:before{z-index:1}
+#e .ph .sneak{position:absolute;inset:0 0 auto;width:100%;aspect-ratio:1;border:1.5px solid var(--k);background:center/cover no-repeat;pointer-events:none;opacity:0;animation:peekBack .72s linear}
+@keyframes peekBack{14%,78%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#e .ph .sneak{display:none}}
+
 #e figcaption{font-size:clamp(12px,3.1vw,14px);line-height:1.38;text-align:center;color:#284981;margin-top:4px;text-wrap:balance}
 #e .move{display:inline-block;padding:.2em .5em;background:var(--accent);color:var(--k);font-size:clamp(13px,3.6vw,16px);border:2px solid;transform:skew(-6deg)}
 #e .plot,#e .tip{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center;line-height:1.35;margin:18px 0 14px;font-size:clamp(14px,4.1vw,17px)}
@@ -859,7 +864,7 @@ const vHas=(k,e)=>!!(VB[k]&&VB[k][e[1]/1000|0]),vRdy=(k=cur)=>!!(VB[k]&&VB[k][0]
   // 每一包開頭有一聲記號（第 0.1 秒），有的手機解開 mp3 會多一小段空白，用它對時間
   const c=b.getChannelData(0),R_=b.sampleRate;let q=0;while(q<R_*.4&&Math.abs(c[q])<.2)q++;b.o_=q<R_*.4?q/R_-.1:0;if(vKp.includes(k)){(VB[k]=VB[k]||[])[i]=b;if(i)VF[id]=2}else if(i)VF[id]=0}).finally(()=>{delete VD[id]})},
  // 先載誰：現在這個人的第 0 包（馬上）→ 在標題畫面就載其他人的第 0 包，開打了就先載他剩下的
- vPump=()=>{const a=vKp.map(k=>k+0),r=vKp.flatMap(k=>(roomCues[k]?(mode==='play'||mode==='pro'?[9,10,11,12,13,14,5,1,6,2,7,3,8,4]:[9,10,11,12,13,14,5,1]):Array.from({length:VX.N[k]-1},(_,i)=>i+1)).map(i=>k+i)),o=OR.map(k=>k+0),L=(mode==='title'?[...a,...o,...r]:[...a,...r,...o]).filter((i,j,L)=>!VF[i]&&L.indexOf(i)===j);for(const id of L){if(vRun>1&&!a.includes(id))break;VF[id]=1;vRun++;fetch(`v/${VV}/${id}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{const actor=voiceRole(id);if(id!==actor+'0'&&!vKp.includes(actor)){VF[id]=0;return}VF[id]=b;vBad=0;return vOpen(id)}).catch(()=>{vBad++;VF[id]=1;setTimeout(()=>{VF[id]=0;vPump()},Math.min(9000,1500*vBad))}).then(()=>{vRun--;vPump()})}},
+ vPump=()=>{const a=vKp.map(k=>k+0),r=vKp.flatMap(k=>(roomCues[k]?(mode==='play'||mode==='pro'?[9,10,11,12,13,14,15,5,1,6,2,7,3,8,4]:[9,10,11,12,13,14,15,5,1]):Array.from({length:VX.N[k]-1},(_,i)=>i+1)).map(i=>k+i)),o=OR.map(k=>k+0),L=(mode==='title'?[...a,...o,...r]:[...a,...r,...o]).filter((i,j,L)=>!VF[i]&&L.indexOf(i)===j);for(const id of L){if(vRun>1&&!a.includes(id))break;VF[id]=1;vRun++;fetch(`v/${VV}/${id}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{const actor=voiceRole(id);if(id!==actor+'0'&&!vKp.includes(actor)){VF[id]=0;return}VF[id]=b;vBad=0;return vOpen(id)}).catch(()=>{vBad++;VF[id]=1;setTimeout(()=>{VF[id]=0;vPump()},Math.min(9000,1500*vBad))}).then(()=>{vRun--;vPump()})}},
  // 記憶體裡只留用得到的人
  vKeep=(...a)=>{vKp=a=a.filter(Boolean);for(const k in VB)if(!a.includes(k)){delete VB[k];for(let i=1;i<VX.N[k];i++)if(VF[k+i]===2)VF[k+i]=0}a.forEach(k=>vOpen(k+0)?.catch(()=>{VF[k+0]=0;vPump()}));vPump()},
  // 聲音到了才做 f（通常早就到了；最多等 8 秒，網路斷了就直接開始）
@@ -930,7 +935,7 @@ function roomTick(){
 // 戰鬥中只用當前角色的聲道。結局、前情的原班配音各自照劇情播放。
 const replyURL=`v/${VV}/replies1.json`,replyBook={};
 const replyN=4;
-for(const k in roomCues)VX.N[k]=5+replyN+6;
+for(const k in roomCues)VX.N[k]=5+replyN+7;
 let replyFetch,replyRetry=0;
 function loadReplies(){
  if(replyFetch||performance.now()<replyRetry)return replyFetch;
@@ -952,6 +957,7 @@ const tauntURL=`v/${VV}/taunts1.json`,taunts={};
 const banterURL=`v/${VV}/banter1.json`,banter={};
 const heckleURL=`v/${VV}/heckle1.json`,heckle={};
 const scornURL=`v/${VV}/scorn1.json`,scorn={};
+const anticsURL=`v/${VV}/antics1.json`,antics={};
 function reactionLoader(url,dest){
  let request,retry=0;
  return ()=>{
@@ -965,7 +971,8 @@ function reactionLoader(url,dest){
      const e=[text,at,d];e.k=k;e.kind=kind;e.take=group.length;e.s=s;e.f=f;
      if(dest===banter)e.banter=true;
      if(dest===scorn)e.scorn=true;
-     e.c=dest===scorn||dest===heckle||dest===banter||dest===taunts||['chain','answer','arc','deny','secret'].includes(kind)?'reply':
+     if(dest===antics)e.antics=true;
+     e.c=dest===antics||dest===scorn||dest===heckle||dest===banter||dest===taunts||['chain','answer','arc','deny','secret'].includes(kind)?'reply':
       ['diz','learn','brow'].includes(kind)?'diz':kind==='cry'?'cry':'hurt';
      if(kind==='chain'){e.tag=kind;e.id=200+group.length}
      if(start&&(dest===taunts||dest===banter))e.short=punchline(e,start);
@@ -980,8 +987,9 @@ const loadTaunts=reactionLoader(tauntURL,taunts);
 const loadBanter=reactionLoader(banterURL,banter);
 const loadHeckle=reactionLoader(heckleURL,heckle);
 const loadScorn=reactionLoader(scornURL,scorn);
+const loadAntics=reactionLoader(anticsURL,antics);
 const loadReactions=reactionLoader(reactionURL,reactions),loadEncounters=reactionLoader(encounterURL,encounters);
-loadReactions();loadEncounters();loadTaunts();loadBanter();loadHeckle();loadScorn();
+loadReactions();loadEncounters();loadTaunts();loadBanter();loadHeckle();loadScorn();loadAntics();
 // 以整句記錄輪替，換錄法或重開遊戲也不重抽。同類沒聽完前先找放得下的新句。
 function reactionLine(kind,original=[],fits=()=>true){
  const key=cur+'_'+kind,old=Array.isArray(BGV[key])?BGV[key]:[];
@@ -1275,6 +1283,7 @@ function noteShow(e,v,c){
  if(e.kind==='feed')q.commented=true;
  if(e.kind==='dare')return;
  if(mode!=='play'||S.over||!['s','retort','w'].includes(c))return;
+ if(e.antics)noteBit(e);
  if(e.scorn){q.acted.add(e.kind);q.after=T+e[2]+2;syncGesture(e);rememberAct(actID(e))}
  if(heckle[cur]?.[e.kind]?.includes(e))rememberAct(actID(e));
  q.recent.push(jokeMask(e));if(q.recent.length>3)q.recent.shift();
@@ -1328,6 +1337,7 @@ function feedLine(room){
 function showTick(){
  const q=comeback.show;
  if(S.over||S.king||frm||mode!=='play'){clearShow();return}
+ rematchBit(comeback.bits);
  if(q.cue)finishLead(q);
  longTaunt(q);
  // 留一點開場空白對準第一隻蚊子。只在原有的閒聊時間內調整，鄰居要趕在高音前說完。
@@ -1387,19 +1397,122 @@ function reviewAfter(v){
  if(vHas(cur,r.e)&&vOn()){r.read=true;vPlay(cur,r.e,{t:.23})}
 }
 // 一場只留下拍得最多的部位。權重不同的結算傷勢仍照原樣計算。
+// 挨打後的歪理、上局的糗事和停手時的小動作，共用原本的閒聊與姿勢空檔。
+// 除了既有的上一局結果，所有觸發點都只在這一局有效。
+function newBit(memo){
+ const last=Array.isArray(memo.acts)?memo.acts.at(-1):null;
+ const repeat=Array.isArray(last)&&last.includes('move-haunt');
+ const rematch=memo.result==='win'&&(!repeat||rollLine()<.35);
+ return {rematch,opening:true,until:0,last:T,hit:null,caught:0,idled:false,
+  early:!rematch&&['face','nose'].includes(idleTrick[cur])&&rollLine()<.46,
+  shown:new Set(),said:new Set(),stamp:0};
+}
+function catchIdle(b){
+ if(b.pose?.kind!=='idle')return;
+ // 命中先讓巴掌打完。空揮則馬上收手，還來得及瞪大眼裝沒事。
+ b.pose=null;
+ b.bit.caught=T+Math.max(0,ouch)+Math.max(0,hs)+Math.max(0,sl)*.72+.48;
+}
+function onBitEvent(k){
+ if(!['hit','qhit','none','miss','dodge','push','sting','evade','duck','shield','hold','block','numb','blown','hurt'].includes(k))return;
+ const b=comeback.bits,u=b.bit;
+ if(k==='hurt')u.caught=0;
+ else catchIdle(b);
+ u.last=T;u.early=false;
+}
+function hitBit(p){
+ const b=comeback.bits,u=b.bit;
+ catchIdle(b);
+ if(S.hp>=82||S.king||S.st==='qk')return;
+ const hard=p.strong||p.multi||S.combo>=3;
+ const choices=['gain'];
+ if(hard)choices.push('daze');
+ if(p.combo||S.hp>=15)choices.push('bluff');
+ const kinds=choices.filter(k=>!u.shown.has(k)&&!u.said.has(k));
+ // 連打時保留原來的笑點，不讓下一掌重抽。已經演完才輪下一種。
+ if(!kinds.length||u.hit&&T<u.until)return;
+ u.hit=hard&&kinds.includes('daze')&&rollLine()<.34?'daze':freshAct(kinds,k=>'move-'+k);
+ u.until=T+7;
+}
+function bitLine(kind,room){
+ const u=comeback.bits.bit;
+ if(!kind||u.said.has(kind)||u.stamp>T||S.hp>=82||S.ph>slN||S.ht>=2.4&&nxM({...S})!=='0'||
+    S.sh||S.stg>0||S.bs||S.nt||S.pk>0||S.king||S.over||S.st!=='talk'||frm||cut||
+    comeback.bits.pair||comeback.stage.boast||comeback.show.cue||pendingAnswer())return;
+ // 還有空檔才講整句。升段可能提前換招，不能把下一套的前搖算進去。
+ if(S.ph>0||S.hp>=20)room=Math.min(room,S.at+Math.max(0,hs)+Math.max(0,sl)*.72);
+ return freshAct(antics[cur]?.[kind]?.filter(e=>stageFit(e,room-.19)),actID);
+}
+function bitPose(b,kind){
+ const u=b.bit;
+ if(u.shown.has(kind)||!canGesture()||S.at<.97||b.pose)return false;
+ if(kind!=='gain'&&kind!=='bluff'&&liveFace())return false;
+ startGesture(b,kind);
+ Object.assign(b.pose,{side:['zz','loud','aunt'].includes(cur)?-1:1,d:Math.min(S.at-.04,kind==='daze'?1.42:1.65)});
+ u.shown.add(kind);
+ return true;
+}
+function noteBit(e){
+ const b=comeback.bits,u=b.bit;
+ if(u.hit===e.kind)u.hit=null;
+ u.said.add(e.kind);u.stamp=T+e[2]+(e.kind==='haunt'?1.6:3.6);
+ rememberAct(actID(e));
+ bitPose(b,e.kind);
+}
+// 先讓出上一局常挨打的位置。重賽時還記得上次怎樣飛出去。
+function rematchBit(b){
+ const u=b.bit;
+ if(!u.rematch||S.t<.13||S.wait>3||S.hp||S.t>2.35||S.st!=='talk'||S.king||S.pk>0||S.bs||S.nt||S.sh||S.stg>0||cut||frm)return;
+ if(!b.opened&&b.zone||u.shown.has('haunt')&&!u.opening)return;
+ if(b.pose?.kind==='guard'&&T-b.pose.t>.58&&canGesture())b.pose=null;
+ if(!b.pose)bitPose(b,'haunt');
+ if(!u.opening)return;
+ if(vo||talk||comeback.queue||mmC||comeback.show.cue||!vOn())return;
+ const e=bitLine('haunt',replyRoom());
+ if(!e)return;
+ u.opening=false;
+ speak(e,.19,0,{c:'s'});
+}
+function performBit(b){
+ const u=b.bit;
+ if(S.hp>=82||S.at<1.04||comeback.queue||comeback.show.cue||talk?.e?.scorn)return false;
+ const line=talk?.e?.antics&&!talk.cutt&&talk.a<talk.D*.6&&talk.e.kind;
+ const k=line&&line!=='haunt'?line:T>=b.next-1.24&&T<u.until&&u.hit;
+ if(!k||!bitPose(b,k))return false;
+ if(!vo&&!talk&&!mmC&&vOn()){
+  const e=bitLine(k,replyRoom());
+  if(e)speak(e,.19,0,{c:'s'});
+ }
+ return true;
+}
+// 有些人的手很快就要拿手機或擋臉，開局等玩家時先偷做一次。
+function idleBit(b){
+ const u=b.bit;
+ if(u.idled||T-u.last<(u.early?.8:2.18)||ptr||S.at<1.06||S.hp>=85||comeback.queue||
+    comeback.show.cue||talk?.e?.antics||S.wait>3||T<u.until&&u.hit&&!u.shown.has(u.hit))return false;
+ // 臉上有蚊子時只擠眉弄眼。偷摳鼻子的手等到臉上沒目標才抬起來。
+ const trick=idleTrick[cur];
+ if(trick==='nose'&&liveFace()||cur==='loud'&&S.sN&&S.sT<.44)return false;
+ u.idled=true;
+ startGesture(b,'idle');
+ Object.assign(b.pose,{d:Math.min(u.early?1.05:1.8,S.at-.06),side:['zz','loud','aunt'].includes(cur)?-1:1});
+ return true;
+}
 function banterMemory(memo){
  const zone=['high','left','right','low'].includes(memo.zone)?memo.zone:null;
- return {zone,counts:{high:0,left:0,right:0,low:0},hurt:false,misses:0,
+ return {zone,bit:newBit(memo),counts:{high:0,left:0,right:0,low:0},hurt:false,misses:0,
   pair:null,used:new Set(),due:{},last:-20,pose:null,next:0,opened:false,side:1};
 }
 function clearBanter(){
  clearShow();
  const b=comeback.bits;
  b.pose=b.pair=null;b.rattle=null;b.due={};b.misses=0;b.next=T+1;
+ b.bit.hit=null;b.bit.caught=0;b.bit.last=T;b.bit.opening=b.bit.early=b.bit.rematch=false;
 }
 function banterEvent(k,a){
  if(mode!=='play'||!comeback||S.over)return;
  const b=comeback.bits;
+ onBitEvent(k);
  if(k==='hit')rememberTiming(a);
  if(cur==='loud'&&(k==='miss'||k==='none'))comeback.show.whiff=T+7;
  if(k==='hit'||k==='qhit'){b.misses=0;delete b.due.miss}
@@ -1412,6 +1525,7 @@ function banterEvent(k,a){
 // 戰況只讀原來的命中、揮空和閃避事件。連拍途中不插嘴。
 function banterHit(p){
  showHit(p);
+ hitBit(p);
  const b=comeback.bits;
  b.pose=null;b.opened=true;b.side=p.zone==='left'?-1:p.zone==='right'?1:hF?.s||b.side;
  if(++b.counts[p.zone]===1&&p.zone===b.zone)b.due.same=T+3.6;
@@ -1466,6 +1580,11 @@ function reactionAside(p,room){
  const feed=feedLine(room-.33);
  if(feed)return feed;
  if(comeback.bits.pair||comeback.stage.boast||T-comeback.bits.last<3.5||T-p.at>1.1)return;
+ const u=comeback.bits.bit;
+ if(u.hit&&T<u.until&&rollLine()<.57){
+  const line=bitLine(u.hit,room-.1);
+  if(line)return line;
+ }
  const lead=tryLead(room-.16);
  if(lead)return lead;
  if((p.strong||p.combo||rollLine()<.38)&&S.hp<76)return pairedScorn(room-.25,true);
@@ -1480,6 +1599,11 @@ function banterLine(){
  const cue=banterCue(room);
  if(cue)return cue;
  if(b.pair||comeback.stage.boast||T-b.last<4||S.hp>=76)return;
+ const u=b.bit;
+ if(u.hit&&T<u.until&&rollLine()<.57){
+  const line=bitLine(u.hit,room);
+  if(line)return line;
+ }
  const lead=feedLine(room)||tryLead(room);if(lead)return lead;
  if(rollLine()<.57){
   const line=pairedScorn(room,false);
@@ -1508,14 +1632,16 @@ function banterTick(b){
  if(b.pair&&(T>b.pair.until||comeback.total-b.pair.at>9))b.pair=null;
  if(!b.opened&&b.zone&&S.t<1.2&&b.due.grudge==null)
   b.due.grudge=!lastShow('grudge')&&rollLine()<.77?T+1.4:0;
- if(b.pose&&(T-b.pose.t>b.pose.d||!canGesture()||['outtake','sneer','crack'].includes(b.pose.kind)&&liveFace()))b.pose=null;
+ if(b.pose&&(T-b.pose.t>b.pose.d||!canGesture()||['outtake','sneer','crack','daze','haunt'].includes(b.pose.kind)&&liveFace()))b.pose=null;
  if(b.pose||!canGesture())return;
+ if(idleBit(b)||performBit(b))return;
  if(playMishap(b)||T<b.next||S.at<.72)return;
  if(!b.opened){
   if(!b.zone&&S.t<.14)return;
   b.opened=true;
   if(b.zone&&S.t<1.3){startGesture(b,'guard');return}
  }
+ if(b.bit.early&&S.t<.81&&S.wait<3&&!S.hp)return;
  if(playScorn(b))return;
  const list=['tap','roll','clap','habit'];
  if(recovery)list.push('rub');
@@ -1590,7 +1716,7 @@ function resetQuips(){
   eggDue:false,eggPlayed:false,classic:Array.isArray(memo.classic)?memo.classic:[],old:Array.isArray(memo.old)?memo.old:[],total:memo.total|0,dodges:0,spoken:0,recall:0,combo:0};
  quips[cur]=memo;
  if(!replyFetch)loadReplies();
- loadReactions();loadEncounters();loadTaunts();loadBanter();loadHeckle();loadScorn();
+ loadReactions();loadEncounters();loadTaunts();loadBanter();loadHeckle();loadScorn();loadAntics();
 }
 function endQuips(w){
  if(!comeback)return;
@@ -1749,7 +1875,7 @@ function replyHit(f,c,vi,multi){
 }
 function replyTick(){
  if(!replyFetch&&performance.now()>=replyRetry)loadReplies();
- loadReactions();loadEncounters();loadTaunts();loadBanter();loadHeckle();loadScorn();
+ loadReactions();loadEncounters();loadTaunts();loadBanter();loadHeckle();loadScorn();loadAntics();
  const q=comeback,p=q?.queue;
  if(q)banterTick(q.bits);
  if(q?.stage.boast&&(!p&&replyTime()>q.stage.boast.until||S.st!=='talk'||S.over))q.stage.boast=null;
@@ -1786,7 +1912,7 @@ function replyTick(){
  }
  if(p.quiet&&now-p.due>.09){q.queue=null;cutUp(.21);return}
 }
-function battleLine(line){return line.e?.scorn||line.e?.kind==='boast'||line.e?.kind==='flip'||line.e?.banter||line.e?.kind==='lead'||line.e?.kind==='feed'||['retort','diz','w','hurt'].includes(line.c)}
+function battleLine(line){return line.e?.antics||line.e?.scorn||line.e?.kind==='boast'||line.e?.kind==='flip'||line.e?.banter||line.e?.kind==='lead'||line.e?.kind==='feed'||['retort','diz','w','hurt'].includes(line.c)}
 function carriesLine(){return talk&&!talk.cutt&&(talk.c==='s'&&talk.i||battleLine(talk)&&talk.a<talk.D)}
 // 笑點通常在最後一個泡泡。還沒聽到最後幾個字就被打斷的閒聊，隔幾句放回去一次。
 const chatRetry=new WeakSet();
@@ -2294,6 +2420,119 @@ function playMishap(b){
  return true;
 }
 // 假道歉最後一小句才抬下巴。跟原本逐字口型的時間走，變身加速也同步。
+// 臉上有目標時避免轉頭，手和道具放低。手勢被打斷時，受擊演出、蚊子和出招提示優先。
+const idleTrick={boss:'shoes',zz:'nose',bus:'nails',sing:'face',loud:'face',uncle:'nose',aunt:'nails',top:'shoes'};
+function anticsFace(X){
+ const b=comeback.bits,p=currentGesture();
+ if(b.bit.caught>T&&['talk','angry'].includes(S.st)&&!(ouch>0)&&!hOn()&&!S.bs&&!(S.pk>0)&&!S.nt&&!S.sh&&!S.king){
+  const w=sm(0,.22,b.bit.caught-T);
+  to(X,{3:.04,4:.03,7:.3,8:.04,9:.09,10:-.4,11:-.47,12:.2,13:.18},w);
+  ef({sw:w,ck:w});return true;
+ }
+ // 斷句時換回慣有的鄙視眼神。挨打時嘴型和台詞仍照原本錄音。
+ const e=talk?.e,voice=e?.antics&&!talk.cutt&&talk.a<talk.D&&S.st==='talk'&&
+  !S.bs&&!S.nt&&!(S.pk>0)&&!S.sh&&!S.king&&!(ouch>0)&&!hOn();
+ const kind=voice?e.kind:p?.kind;
+ if(!['gain','daze','bluff','haunt','idle'].includes(kind))return false;
+ const open=liveFace(),s=p?.s||b.side;
+ const t=voice?cl1(talk.a/talk.D):p.t,at=voice?(e.x||(e.x=exOf(e))).at(-1)[0]/e[2]:0;
+ const turn=Math.min(.74,at||.53),w=voice?pul(0,.08,.87,1,t):p.w;
+ const a=w*(1-sm(turn-.08,turn+.13,t)),z=w-a,j=Math.sin(48*t);
+ prs(X,3,.81,.19,s,z);prs(X,10,.48,-.33,s,z);prs(X,16,.32,-.078,s,z);
+ to(X,{8:.025*s,9:-.087},z);
+ if(!open){X[0]-=.2*z;X[2]+=s*.125*z}
+ if(kind==='daze'){
+  const drift=Math.sin(10*t);
+  to(X,{3:.08,4:.37,7:.25,8:.14*drift,9:.074*Math.cos(11*t),10:-.48,11:.1,
+   12:.19,13:.08,16:-.22,17:.06,18:.22*s,19:.77,20:1.22},a);
+  if(!open){X[2]+=.27*s*a*drift;X[0]+=.14*a;X[1]-=.15*s*a}
+  ef({jw:.6*a,sw:a,vn:z});return true;
+ }
+ if(kind==='bluff'){
+  to(X,{3:.52,4:.22,10:-.29,11:-.33,16:.16+.076*j,17:.14-.076*j,19:1.28},a);
+  to(X,{8:.14*s,9:-.13},w*pul(.27,.42,.54,.69,t));
+  if(!open)X[2]+=.054*j*a;
+  ef({ck:a,sw:w,gs:z});return true;
+ }
+ if(kind==='gain'){
+  to(X,{8:.13*s,9:-.14,3:.35,4:.47,16:.21,17:.06},a);
+  if(!open){X[0]+=.21*a;X[1]+=.21*a*s}
+  if(cur==='bus')to(X,{3:.08,4:.08,10:-.4,11:-.4,16:-.12,17:-.12},a);
+  if(cur==='aunt')prs(X,3,1,.16,s,a);
+  if(cur==='sing')X[16]+=.08*Math.sin(22*t)*w;
+  ef({gs:z});return true;
+ }
+ if(kind==='haunt'){
+  const up=['aunt','zz','boss'].includes(cur),smell=cur==='sing';
+  to(X,{8:s*.13,9:up?.17:-.1,3:.05,4:.1,10:-.5,11:-.39,12:.16,13:.16,16:-.11,17:-.18},a);
+  if(smell)to(X,{3:.89,4:.75,21:.97,18:-.15},a);
+  if(!open){X[0]+=(up?-.29:.08)*a;X[1]+=s*.29*a*Math.sin(6*t);X[2]+=.13*a}
+  ef({sw:a,vn:z});return true;
+ }
+ const trick=idleTrick[cur];
+ if(trick==='face'){
+  to(X,{3:.89,4:.09,8:-.12*s,9:.17,16:.33,17:-.23,18:.14*s},w);
+  if(!open)X[2]+=.26*s*a;ef({jw:.6*w});
+ }else{
+  to(X,{3:.69,4:.43,8:.116*s,9:-.145,16:.14,17:.09},a);
+  if(!open){X[0]+=(trick==='shoes'?.36:.19)*a;X[1]+=s*.2*a}
+ }
+ return true;
+}
+// 各人的紙張、手機和舊照片畫在手裡的實體道具上。
+function palmPrint(c,x,y,size){
+ c.save();c.translate(x,y);c.scale(size,size);c.rotate(-.23);c.fillStyle='#d62131';
+ const oval=(x,y,w,h,r=0)=>{c.beginPath();c.ellipse(x,y,w,h,r,0,7);c.fill()};
+ oval(0,16,39,36);oval(-41,8,11,28,-.74);
+ for(let i=0;i<4;i++)oval(i*21-31,-27-[0,12,7,-3][i],8,25,(i-1.5)*.21);
+ c.restore();
+}
+function bitPrint(k,old){
+ return cv(256,300,c=>{
+  const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+  const circle=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()};
+  const text=(str,x,y,size,col)=>{c.fillStyle=col;c.font='900 '+size+'px '+NF;c.textAlign='center';c.textBaseline='middle';c.fillText(str,x,y,231)};
+  const black='#211a30',red='#d8273c',cream='#fff7db',gold='#ffd554';
+  rect(0,0,256,300,cream);
+  if(old&&k==='boss'){
+   rect(10,10,236,234,'#19183f');circle(89,112,76,'#ffe881');
+   for(const [x,y,r] of [[56,97,15],[111,70,19],[90,149,11]])circle(x,y,r,'#d7a54c');
+   circle(175,149,55,'#fff');circle(175,153,46,'#ffb188');
+   for(const x of [155,193]){circle(x,149,18,black);circle(x,149,13,'#fff');circle(x,149,7,black)}
+   rect(158,176,32,7,black);rect(141,204,69,40,'#fff');rect(167,204,19,40,red);text('月球加班',128,270,36,black);
+  }else if(k==='loud'){
+   rect(0,0,256,300,black);
+   if(old){rect(5,64,114,214,'#a6cddf');rect(136,64,114,214,'#a6cddf');text('安靜站',128,35,43,cream);return}
+   rect(0,0,256,60,red);text('倒帶',128,30,42,'#fff');circle(128,149,72,'#45396c');
+   for(const x of [64,124]){c.fillStyle=gold;c.beginPath();c.moveTo(x,149);c.lineTo(x+56,102);c.lineTo(x+56,196);c.fill()}
+   rect(20,248,216,11,cream);
+  }else if(k==='sing'){
+   rect(0,0,256,300,black);circle(46,48,25,red);text('REC',157,50,51,cream);
+   for(let i=0;i<13;i++){const h=[20,58,101,42,25,89,66,30,96,148,88,31,55][i];rect(12+i*18,166-h/2,11,h,i===9?gold:'#50ffbc')}
+   rect(17,258,222,8,'#ff6f8d');
+  }else if(k==='aunt'){
+   rect(0,0,256,300,red);rect(13,14,230,272,gold);rect(21,22,214,256,red);
+   circle(128,146,84,gold);text('囍',128,147,119,red);
+  }else if(k==='top'&&old){
+   text('開除',128,53,59,red);
+   for(let i=0;i<7;i++){const x=i%4*56+44+(i>=4?28:0),y=129+85*(i>=4);circle(x,y,19,black);rect(x-22,y+23,44,27,black)}
+   c.strokeStyle=red;c.lineWidth=13;c.beginPath();c.moveTo(19,93);c.lineTo(235,276);c.moveTo(23,276);c.lineTo(236,93);c.stroke();
+  }else{
+   rect(0,0,256,72,k==='uncle'?'#008956':k==='zz'?'#226eb3':red);
+   text(({boss:'加班單',zz:'病假單',uncle:'連署書',top:'版權'})[k],128,38,53,'#fff');
+   for(let i=0;i<4;i++)rect(26,101+i*48,202,6,'#c8ad90');
+   if(k==='top'){text('©',128,185,157,black);text('歸我',128,266,39,red)}
+   else palmPrint(c,139,193,1.22);
+  }
+ });
+}
+function paperProp(k,old){
+ const mobile=['loud','sing'].includes(k),w=mobile?1.11:1.49,h=mobile?1.61:1.68;
+ const o=build([[GB,mobile?'#282036':k==='aunt'?'#9b142c':'#ad7546',0,0,0,w+.12,h+.13,.12]],O2);
+ const plane=new T3.Mesh(new T3.PlaneGeometry(w,h),new T3.MeshBasicMaterial({map:bitPrint(k,old)}));
+ plane.position.z=.075;o.add(plane);
+ return o;
+}
 function scornFace(X){
  const p=currentGesture(),e=talk?.e;
  if(e?.kind==='sorry'&&!talk.cutt&&talk.a<talk.D&&canGesture()){
@@ -2407,6 +2646,7 @@ function showFace(X){
  }
  const q=comeback?.show;
  if(!q||mode!=='play'||pau||calmFX.matches||cut||S.over)return;
+ if(anticsFace(X))return true;
  if(scornFace(X))return true;
  if(q.watched&&!ouch&&!hOn()&&S.st==='talk'&&!S.bs&&!S.nt&&!S.pk){
   const o=MO.get(q.watched.id);
@@ -2473,7 +2713,7 @@ function outtakeHand(o,s,t,w){
 }
 function restoreShow(){
  if(!FB)return;
- for(const o of [FB.paper,FB.monocle,FB.tuft,FB.jeer,FB.banknote,FB.beckon])if(o)o.visible=false;
+ for(const o of [FB.paper,FB.monocle,FB.tuft,FB.jeer,FB.banknote,FB.beckon,FB.gainProp,FB.hauntProp,FB.idleProp])if(o)o.visible=false;
  if(FB.clearLens){FB.clearLens.visible=true;FB.clearLens=null}
 }
 function mishapBody(p){
@@ -2507,8 +2747,49 @@ function mishapBody(p){
  }
 }
 // 濾鏡跟丟臉、群組收到照片，偶爾還會多出第二次失手的亮光。
+// 手機和錄音機上的進度只跟手勢走。下一掌或出招立刻收回，不另外排計時器。
+function bitInk(p){
+ const {t,w,s,kind}=p,{x,y,r}=HC();
+ g.save();g.globalAlpha=w;g.lineJoin='round';g.lineCap='round';
+ if(kind==='gain'&&FB.gainProp?.visible){
+  const paper=FB.gainProp;
+  if(cur==='sing'||cur==='loud'){
+   const rec=cur==='sing',u=sm(.18,.78,t),a=pj(paper.localToWorld(V((rec?u:1-u)*.94-.47,rec?-.59:-.56,.094)));
+   g.fillStyle=rec?'#fff49f':'white';g.strokeStyle='#fe2b57';g.lineWidth=.025*r;
+   g.beginPath();g.arc(a.x,a.y,.052*r,0,7);g.fill();g.stroke();
+   const pose=comeback.bits.pose;
+   if(rec&&t>.29&&t<.72){
+    const beat=t<.51?1:2;
+    if(pose.beat!==beat){
+     pose.beat=beat;
+     if(NB){ns(.116,.045,3100,.5);ns(.087,.086,1300,.7);tn(210,62,.11,.077)}
+    }
+   }
+  }else{
+   const c=pj(paper.localToWorld(V(-s*.7,.68,.18))),q=r*(.09+.063*Math.cos(22*t));
+   g.translate(c.x,c.y);g.beginPath();
+   for(let i=0;i<8;i++){const z=i%2?q*.27:q;g.lineTo(z*Math.cos(i*.7854),z*Math.sin(i*.7854))}
+   g.closePath();g.strokeStyle='#a95122';g.lineWidth=.026*r;g.stroke();g.fillStyle='#fffbb6';g.fill();
+  }
+ }else if(kind==='daze'){
+  for(let i=0;i<3;i++){
+   const a=i*2.094+t*7;
+   g.save();g.translate(x+.82*r*Math.sin(a),y-r*(.99+.145*Math.cos(a)));g.rotate(.36*Math.sin(a));
+   tx(i===0?'？':'★',0,0,r*(i===0?.43:.24),i===0?'white':'#ffdb48',INK,.11,NF);g.restore();
+  }
+ }else if(kind==='bluff'&&!liveFace()){
+  g.translate(x,y);g.scale(r,r);g.strokeStyle=INK;g.lineWidth=.034;
+  for(const i of [-1,1]){
+   g.beginPath();
+   for(let n=0;n<6;n++)g.lineTo(i*(.82+(n%2)*.087+.053*Math.cos(59*t)),.83+.076*n);
+   g.stroke();
+  }
+ }
+ g.restore();
+}
 function showInk(m){
  const p=currentGesture();
+ if(p&&['gain','daze','bluff'].includes(p.kind))return bitInk(p);
  if(p?.kind==='sneer'&&!liveFace())return sneerInk(p);
  if(p?.kind!=='outtake'||liveFace())return;
  const {x,y,r}=HC(),{t,w,s}=p,rare=comeback.bits.pose.rare;
@@ -2639,10 +2920,106 @@ function gestureTarget(kind,t){
   case 'top':return [1.05,-2.43-.42*back,1.86];
  }
 }
+// 只有手上拿得到的物件才建模，跟著角色一起回收。
+function bitProp(kind){
+ if(kind==='gain'){
+  if(cur!=='bus')return paperProp(cur,false);
+  return build([[GB,'#db3441',0,-.19,0,1.46,.79,.51],[GB,'#9e253a',0,.21,0,1.54,.12,.59],
+   ...[-.53,-.17,.17,.53].map(i=>[GB,'#fff8db',i,-.22,.27,.17,.76,.03]),
+   ...[-.43,0,.43].map(i=>[gs,'#fff4cb',i,.35,.01,.217,.34,.23,0,0,-i*.31]),
+   ...[-.4,.3,.81].map(i=>[gs,'#56ab58',-.43+i*.34,.54,-.24,.14,.45,.09,0,0,-i])],O2);
+ }
+ if(kind==='haunt'){
+  if(['boss','loud','top'].includes(cur))return paperProp(cur,true);
+  if(cur==='uncle')return build([[gs,'#e2f2ff',0,-.23,0,.59,.83,.26],[gs,'#fff',.23,.34,.05,.4,.32,.31],
+   ...[-.52,-.72].map(y=>[gs,'#2493cc',0,y,.12,.51,.05,.17])],O2);
+  if(cur==='bus')return build([[gy,'#453649',0,.2,0,.057,1.82,.057],[gs,'#ef3970',0,.29,0,.34,.72,.24],
+   [gy,'#871c60',0,.08,0,.35,.12,.26],[GT,'#583250',-.16,-.73,0,.18,.18,.35],[gs,'#fff196',.11,.53,.2,.074]],O2);
+  return null;
+ }
+ const trick=idleTrick[cur];
+ if(trick==='nose')return build([[gs,CH.h,0,.13,0,.114,.49,.128],[gs,CH.h,0,.55,0,.11]],O2);
+ if(trick==='shoes')return build([[gs,'#66372f',0,-.41,0,.87,.18,.45],[gs,'#291d32',-.01,-.26,0,.86,.29,.44],
+  [gs,'#291d32',.38,-.055,-.01,.438,.378,.4],[gs,'#fff6f2',-.48,-.19,.389,.18,.039,.036],
+  [gs,'#ebca75',0,.19,.09,.44,.21,.4]],O2);
+ if(trick==='nails')return build([-.45,-.15,.15,.45].flatMap(x=>[
+  [gs,CH.h,x,0,0,.165,.39,.175,0,0,-x*.32],[gs,cur==='aunt'?'#d93172':'#ff8e63',x*1.17,.16,.135,.127,.18,.066]]),O2);
+}
+function bitTarget(p,open){
+ const {kind,t}=p,j=Math.sin(22*t),away=sm(.31,.68,t),back=sm(.51,.8,t);
+ if(kind==='daze')return [1.43+.24*j,.01+.14*Math.cos(22*t),1.38];
+ if(kind==='bluff'&&open)return [1.6,-2.55+.11*j,1.59];
+ if(kind==='bluff')return [1.43+.63*(1-pul(.18,.31,.62,.85,t)),-1.27+.23*j,1.55];
+ if(kind==='haunt')switch(cur){
+  case 'sing':return [.33,-.89,1.91];
+  case 'zz':case 'aunt':return [1.39+.21*j,.49,1.11];
+  case 'uncle':return [1.26,-1.86+.1*j,1.59];
+  default:return [1.12+.79*back,-2.14-.56*back,1.64];
+ }
+ if(kind==='gain'){
+  if(open)return [1.15+.11*j,-3.21+.07*j,1.63];
+  if(cur==='aunt')return [1.48+.21*j,-1.49+.14*j,1.49];
+  if(cur==='boss'||cur==='uncle'||cur==='zz')return [1.35,-1.5-.94*away,1.54+.33*away];
+  return [1.29+.11*j,-2.34+.16*back,1.78];
+ }
+ if(open)return [1.14+.16*j,-3.16,1.58];
+ switch(idleTrick[cur]){
+  case 'nose':{
+   const q=bodyG.worldToLocal(nose.getWorldPosition(V()));
+   return [p.s*q.x+.36+.077*j,q.y-.91+.06*j,q.z+.12];
+  }
+  case 'face':return [.96+.35*away,-1.31+.19*j,1.57];
+  case 'nails':return [1.24+.23*j,-2.09,1.54+.16*j];
+  case 'shoes':return [.91+.27*j,-2.65,1.72];
+ }
+}
+function bitHand(o,p,open){
+ const {kind,w,t,s}=p;
+ if(kind==='daze'||kind==='bluff'||kind==='idle'&&open&&idleTrick[cur]==='nose')return;
+ const key=kind+'Prop';
+ if(!(key in FB)){
+  FB[key]=bitProp(kind);
+  if(FB[key])bodyG.add(FB[key]);
+ }
+ const prop=FB[key];
+ if(!prop)return;
+ const b=BD[CH.k],j=Math.sin(22*t);
+ o.updateMatrix();o.lo.updateMatrix();
+ prop.position.set(0,-b.arm[2]-.61*b.hd,.12).applyMatrix4(o.lo.matrix).applyMatrix4(o.matrix);
+ prop.position.z+=.55;prop.position.y+=.34;
+ prop.scale.setScalar(.88*w);prop.visible=true;
+ prop.rotation.set(-.12,-s*.12,s*(.18+.064*j));
+ if(open)prop.position.y-=.24;
+ if(cur==='aunt'&&open)prop.position.x-=s*.53;
+ if(cur==='loud'&&kind==='gain')prop.position.z+=.35;
+ if(kind==='idle'&&idleTrick[cur]==='nose'){
+  const q=bodyG.worldToLocal(nose.getWorldPosition(V()));
+  prop.position.lerp(q.add(V(s*.18,-.48+.055*j,.43)),w);
+  prop.rotation.set(.13,.12,s*.18);
+ }
+ if(kind==='haunt'&&cur==='boss')prop.rotation.y+=sm(.4,.68,t)*2.8;
+ if(kind==='idle'&&idleTrick[cur]==='nails')prop.rotation.y+=.55*Math.sin(t*11);
+ if(kind==='idle'&&idleTrick[cur]==='shoes'){
+  prop.position.x-=.19*j*s;
+  prop.children.at(-1).position.x=.37*j;
+ }
+}
+function bluffBody({w,t},open){
+ const j=w*Math.sin(54*t);
+ if(!open){
+  unpose.push([bodyG,bodyG.rotation.clone()]);
+  bodyG.rotation.z+=.033*j;
+ }
+ for(const o of FB.L){
+  unpose.push([o,o.rotation.clone()]);
+  o.rotation.z+=o.s*.17*j;o.rotation.x+=.14*j;
+ }
+}
 function banterBody(){
  const p=currentGesture();
  if(!p||!FB?.A)return false;
  const {kind,s,t,w}=p,open=liveFace(),b=BD[CH.k];
+ const special=['gain','haunt','idle','bluff','daze'].includes(kind);
  if(kind==='roll')return true;
  const jeer=kind==='sneer',wipe=kind==='crack';
  if((jeer||wipe)&&open)return true;
@@ -2651,16 +3028,18 @@ function banterBody(){
  if(kind==='outtake'){if(open)return true;mishapBody(p)}
  for(const o of FB.A){
   if(!o.visible||kind!=='clap'&&o.s!==s&&!(jeer&&(cur==='zz'||cur==='uncle')))continue;
-  const [x,y,z]=jeer||wipe?tauntingHand(kind,t,o.s!==s):gestureTarget(kind,t),safe=open&&y>-2.24;
+  const [x,y,z]=special?bitTarget(p,open):jeer||wipe?tauntingHand(kind,t,o.s!==s):gestureTarget(kind,t),safe=open&&y>-2.24;
   const goal=[o.s*(safe?Math.max(2.06,x):x),safe?Math.min(-1.78,y):y,z];
   const a=reach(o,b.arm[0],b.arm[2],goal,[o.s*1.9,-1.25,.12]);
   unpose.push([o,o.rotation.clone()],[o.lo,o.lo.rotation.clone()]);
   o.quaternion.slerp(new T3.Quaternion().setFromEuler(new T3.Euler(a[0],0,a[1])),w);
   o.lo.quaternion.slerp(new T3.Quaternion().setFromEuler(new T3.Euler(a[2],0,a[3])),w);
+  if(special)bitHand(o,p,open);
   if(jeer)sneerHand(o,s,t,w);
   if(kind==='habit'&&!open)habitHand(o,s,t,w);
   if(kind==='outtake'&&!open)outtakeHand(o,s,t,w);
  }
+ if(kind==='bluff')bluffBody(p,open);
  if(!open&&kind==='habit'&&cur==='uncle'){
   unpose.push([bodyG,bodyG.rotation.clone()]);
   bodyG.rotation.x-=.14*w;bodyG.rotation.z-=.13*w;
@@ -3050,10 +3429,63 @@ function photoTake(){
  rememberAct(key(style));
  return style;
 }
+// 只在勝利卡上偷動一次。相簿、重播縮圖都沿用按快門的第一張。
+function pickPrank(style){
+ const memo=quips[cur];
+ if(!memo||calmFX.matches)return;
+ const skip=memo.stillWins|0;
+ if(skip<3&&rollLine()>.32){memo.stillWins=skip+1;return}
+ memo.stillWins=0;
+ const key=k=>'sneak-'+k;
+ const kind=freshAct(['rollEyes','tongue','thumb'].filter(k=>k!==style),key);
+ rememberAct(key(kind));
+ return kind;
+}
+function snapPrank(style,c,w,h,s){
+ const prank=pickPrank(style);
+ if(!prank)return;
+ for(const o of [FB.comb,FB.grit,FB.thumb])if(o)o.visible=false;
+ const roll=prank==='rollEyes',tongue=prank==='tongue';
+ FO.portrait.style=prank;
+ FO.lid=roll?.03:tongue?[.98,.06]:[.26,.76];
+ FO.p=roll?[.05,.255]:[.02,-.05];FO.pr=roll?.81:1;
+ for(let i=0;i<6;i++)face(0,.033);
+ portraitHand(prank);
+ if(tongue){
+  if(!FB.tongue){
+   FB.tongue=build([[gs,'#741931',0,.055,-.08,.43,.29,.18],
+    [gs,'#ff526b',0,-.122,.046,.315,.435,.15],[gs,'#b01d48',0,-.023,.193,.023,.25,.02],
+    [gs,'#ffa198',-.15,-.27,.174,.07,.033,.025]],O2);
+   mouG.add(FB.tongue);
+  }
+  const o=FB.tongue;
+  o.visible=true;o.position.set(0,-.074,.4);o.rotation.z=.35;o.scale.setScalar(Math.max(.68,CH.mw*.89));
+ }
+ // 同一台相機，只重畫卡片大小。避免為一張小照片再畫一整個手機螢幕。
+ const r=Math.min(1,240/s);
+ try{
+  R.setViewport(0,0,W*r,H*r);R.setScissor(0,0,W*r,H*r);R.setScissorTest(true);
+  R.render(sc,camP);
+  c.getContext('2d').drawImage(R.domElement,(w-s)*r/2,h-(h+s)*r/2,s*r,s*r,0,0,240,240);
+  comeback.show.peekFrame=c.toDataURL('image/jpeg',.8);
+ }finally{
+  R.setScissorTest(false);R.setViewport(0,0,W,H);
+ }
+}
+function playPrank(){
+ const pic=$('e').querySelector('.won .ph'),frame=comeback?.show.peekFrame;
+ if(!pic||!frame||calmFX.matches)return;
+ const o=document.createElement('span');
+ o.className='sneak';o.setAttribute('aria-hidden','true');
+ o.style.backgroundImage='url('+frame+')';o.style.animationDelay=(1.4+1.7*rollLine())+'s';
+ o.onanimationend=()=>o.remove();pic.appendChild(o);
+}
 function photoFace(X,style){
  const s=FO.portrait.s;
  prs(X,10,.45,-.36,s,1);prs(X,12,.17,-.1,s,1);
  prs(X,16,.29,-.14,s,1);to(X,{0:-.16,1:-s*.17,2:s*.17,8:s*.085,9:-.09},1);
+ if(style==='rollEyes')to(X,{0:-.25,1:.01,2:-s*.16,8:.02,9:.23,10:-.4,11:-.42,12:.15,13:.15,16:-.13,17:-.08},1);
+ if(style==='tongue')to(X,{0:.05,1:.02,2:-.22,16:.22,17:.19,19:1.2},1);
  if(style==='grit')to(X,{0:.08,1:.1,2:-.09,8:-.06,9:.1,10:.53,11:.56,16:-.09,17:-.12,19:1.26,20:.7},1);
  if(style==='smirk')to(X,{0:-.21,2:-s*.23,19:1.14,9:.05},1);
  if(style==='groom')to(X,{0:-.03,1:.24,2:.11,8:.12,9:.03,16:-.12,17:.19},1);
@@ -3108,14 +3540,17 @@ const camP=new T3.PerspectiveCamera(40,1,.1,200),PZ={boss:[1.51,.07],zz:[1.96,-.
 const shoot=()=>{
  const style=photoTake(),lid={smirk:[.23,.91],grit:[.16,.2],thumb:[.64,.41],groom:[.31,.67]};
  if(style==='groom')comeback.show.groom=T;
- const b=[boss.position.clone(),boss.quaternion.clone(),boss.scale.clone()],o_=[FO,ouch,yell,mouth,sad,hs,lookMix,poseMix,chB,gDn],mx_=MX.slice(),d_=D.slice(),v_=VL.slice(),hid=[my,his,his2,prop,prop2,phG,...(style?FB.A:[]),FB.jeer,FB.habitProp,FB.banknote,FB.beckon,glO.on===2&&glG,...MO.values(),...p3.map(q=>q.m)].filter(o=>o&&o.visible);
+ const b=[boss.position.clone(),boss.quaternion.clone(),boss.scale.clone()],o_=[FO,ouch,yell,mouth,sad,hs,lookMix,poseMix,chB,gDn],mx_=MX.slice(),d_=D.slice(),v_=VL.slice(),hid=[my,his,his2,prop,prop2,phG,...(style?FB.A:[]),FB.jeer,FB.habitProp,FB.banknote,FB.beckon,FB.gainProp,FB.hauntProp,FB.idleProp,glO.on===2&&glG,...MO.values(),...p3.map(q=>q.m)].filter(o=>o&&o.visible);
  try{hid.forEach(o=>o.visible=false);boss.position.set(0,0,0);boss.quaternion.set(0,0,0,1);boss.scale.setScalar(1);D.fill(0);VL.fill(0);FO={portrait:{style,k:CH.k,s:recovery?.s||1,f:.8,u:1,v:1,headID:recovery?.headID||0,armID:8,mood:'late'},lid:lid[style]||.48};
   ouch=yell=hs=0;sad=.86;mouth=.075;
   for(let i=0;i<9;i++)face(0,.033);
   portraitHand(style);
   if(style==='grit')photoTeeth();
   const w=R.domElement.width,h=R.domElement.height,s=Math.min(w,h),[q,y]=PZ[CH.k],z=CH.hr*q/(Math.tan(.349)*s/h);camP.aspect=w/h;camP.position.set(0,CH.hy+y,z);camP.lookAt(0,CH.hy+y,0);camP.updateProjectionMatrix();camP.updateMatrixWorld();boss.updateMatrixWorld(true);R.render(sc,camP);
-  const c=document.createElement('canvas');c.width=c.height=240;c.getContext('2d').drawImage(R.domElement,(w-s)/2,(h-s)/2,s,s,0,0,240,240);photo=c.toDataURL('image/jpeg',.8);pc.getContext('2d').drawImage(c,24,24,192,192,0,0,128,128);pcOK=true}catch{}
+  const c=document.createElement('canvas');c.width=c.height=240;c.getContext('2d').drawImage(R.domElement,(w-s)/2,(h-s)/2,s,s,0,0,240,240);photo=c.toDataURL('image/jpeg',.8);pc.getContext('2d').drawImage(c,24,24,192,192,0,0,128,128);pcOK=true;
+  snapPrank(style,c,w,h,s);
+ }catch{}
+ if(FB?.tongue)FB.tongue.visible=false;
  if(FB?.thumb)FB.thumb.visible=false;
  if(FB?.comb)FB.comb.visible=false;
  if(FB?.grit)FB.grit.visible=false;
@@ -5611,16 +6046,16 @@ const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ',bitN=(o,v,n)=>{for(let i=n-1;i>=0;i
 // ——— 沒網路也能玩：載過的都留著，按一下可以把全部的聲音都存起來（sw.js 負責在沒網路的時候拿出來用） ———
 const SWOK='serviceWorker'in navigator&&'caches'in window&&/github\.io$|^localhost$/.test(location.hostname),CN='bm',LIB=[...document.scripts].map(s=>s.src).filter(Boolean);let bip=null,offN=0,offP=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;if(!$('s').hidden&&stM==='t')stOn('t')});
-const vAll=()=>[...HDI,'fam','npc'].flatMap(k=>Array.from({length:VX.N[k]},(_,i)=>`v/${VV}/${k}${i}.mp3`)).concat(`v/${VV}/cast.webp`,replyURL,reactionURL,encounterURL,tauntURL,banterURL,heckleURL,scornURL,HDI.map(roomURL)),
+const vAll=()=>[...HDI,'fam','npc'].flatMap(k=>Array.from({length:VX.N[k]},(_,i)=>`v/${VV}/${k}${i}.mp3`)).concat(`v/${VV}/cast.webp`,replyURL,reactionURL,encounterURL,tauntURL,banterURL,heckleURL,scornURL,anticsURL,HDI.map(roomURL)),
  cput=async(c,u)=>{u=new URL(u,location.href).href;if(await c.match(u))return 1;const r=await fetch(u,{mode:'cors',credentials:'omit'});if(!r.ok)throw 0;await c.put(u,r);return 1},
  offSeed=async()=>{const c=await caches.open(CN);for(const q of await c.keys())if(/\/v\/\d+\//.test(q.url)&&!q.url.includes(`/v/${VV}/`))c.delete(q);const L=['./',...LIB,...[...document.querySelectorAll('link[rel=stylesheet]')].map(l=>l.href),...performance.getEntriesByType('resource').map(r=>r.name).filter(n=>/fonts\.gstatic\.com|\/v\/\d+\//.test(n))];for(const u of new Set(L))await cput(c,u).catch(()=>{});offChk()},
  offChk=async()=>{const c=await caches.open(CN);let n=0;const L=vAll();for(const u of L)if(await c.match(new URL(u,location.href).href))n++;offN=n/L.length;return offN},
  // 字型是一小包一小包的，要先把遊戲裡用到的字全部要一次
- fontAll=async()=>{await Promise.all([loadReplies(),loadReactions(),loadEncounters(),loadTaunts(),loadBanter(),loadHeckle(),loadScorn()]);const t=[...new Set((document.documentElement.outerHTML+JSON.stringify(replyBook)+JSON.stringify(reactions)+JSON.stringify(encounters)+JSON.stringify(taunts)+JSON.stringify(banter)+JSON.stringify(heckle)+JSON.stringify(scorn)).match(/[^\x00-\x7f]/g)||[])].join('');for(let i=0;i<t.length;i+=60)await Promise.all(['900 20px "Noto Sans TC"','400 20px "WDXL Lubrifont TC"'].map(f=>document.fonts.load(f,t.slice(i,i+60)).catch(()=>{})));},
+ fontAll=async()=>{await Promise.all([loadReplies(),loadReactions(),loadEncounters(),loadTaunts(),loadBanter(),loadHeckle(),loadScorn(),loadAntics()]);const t=[...new Set((document.documentElement.outerHTML+JSON.stringify(replyBook)+JSON.stringify(reactions)+JSON.stringify(encounters)+JSON.stringify(taunts)+JSON.stringify(banter)+JSON.stringify(heckle)+JSON.stringify(scorn)+JSON.stringify(antics)).match(/[^\x00-\x7f]/g)||[])].join('');for(let i=0;i<t.length;i+=60)await Promise.all(['900 20px "Noto Sans TC"','400 20px "WDXL Lubrifont TC"'].map(f=>document.fonts.load(f,t.slice(i,i+60)).catch(()=>{})));},
  offAll=f=>offP||(offP=(async()=>{try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();const c=await caches.open(CN),L=vAll();let n=0;await fontAll();for(const u of L){let ok=0;for(let j=0;j<3&&!ok;j++)ok=await cput(c,u).catch(()=>0);if(!ok)throw 0;offN=++n/L.length;f&&f(offN)}await offSeed();return 1}catch{return 0}finally{offP=null}})());
 if(SWOK){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(offSeed,4000)).catch(()=>{})}
 // ——— 面板：t 設定（選單）、p 暫停（打到一半） ———
-const offTx=()=>offN>=1?'全部都存好了，沒訊號也可以玩。':offP?`正在存，${Math.round(offN*100)}%`:'玩過的已經自動存起來。想連沒玩過的一起存，按下面這顆，大約 55 MB。',
+const offTx=()=>offN>=1?'全部都存好了，沒訊號也可以玩。':offP?`正在存，${Math.round(offN*100)}%`:'玩過的已經自動存起來。想連沒玩過的一起存，按下面這顆，大約 56 MB。',
  stOn=m=>{if(m==='t'){vStop(.009);talk=null}stM=m;const c=codeOut();$('s').innerHTML=`<div class="sp">${m==='p'?'<h2>暫停</h2>':'<h2>設定</h2><button type="button" class="tg x" data-a="ok">關掉</button>'}${m==='p'?`<p>${cdOf(CH.k).n}在旁邊等你。</p>`:''}<div class="c1">${volH()}</div><div class="c2">${m==='p'?'<div class="bt"><button type="button" class="rd" data-a="ok">繼續打</button><button type="button" data-a="re">這場重打</button><button type="button" data-a="home">回主選單</button></div>':`<h3>換手機</h3><p>抄下這組代碼，在新手機貼上，打贏過誰就接回來。照片帶不走。</p><div class="cc bt"><output>${c}</output><button type="button" data-a="cp">複製</button></div><div class="cc bt"><input type="text" placeholder="貼上舊的代碼" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" aria-label="舊的代碼"><button type="button" data-a="in">接回來</button></div><small id="cm" role="status"></small>${SWOK?`<h3>沒網路也能玩</h3><p id="of">${offTx()}</p><div class="br" id="ob" style="--v:${offN}"${offN>=1||!offP?' hidden':''}><i></i></div><div class="bt">${offN<1?'<button type="button" data-a="off">全部存起來</button>':''}${bip?'<button type="button" data-a="app">放到手機桌面</button>':''}</div>${bip?'':'<p>想從桌面直接打開：用瀏覽器的分享或選單，選「加入主畫面」。</p>'}`:''}`}</div></div>`;$('s').hidden=false;$('s').scrollTop=0},
  stOff=()=>{previewOff();$('s').hidden=true;$('s').innerHTML='';if(pau===1){pau=2;pauT=1.35;pauN=0}};let pauN=0;
 $('gr').onclick=()=>{au();stOn('t');if(SWOK)offChk().then(()=>{if(stM==='t'&&$('of')){$('of').textContent=offTx();if(offN>=1){const b=$('s').querySelector('[data-a=off]');b&&b.remove()}}})};
@@ -6060,7 +6495,7 @@ const fin=()=>{shown=true;mmN=7;mmT=parry?1.15:.5;const w=S.over==='win',sb=(w&&
   comeback.queue=null;
   victor={parting:sb,k:CH.k,s:recovery?.s||1,f:.6,u:1,v:1,headID:0,armID:8,mood:'taunt',t:T};
   $('e').classList.add('taunt');
- }if(w){tpC=0;rec[cur]=(rec[cur]??(done[cur]?1:0))+1;los[cur]=0;done[cur]=photo||1;try{localStorage.slapN=JSON.stringify(rec);localStorage.slap=JSON.stringify(done)}catch{}}else los[cur]=(los[cur]||0)+1;const nx=cur==='top'?0:!left_()&&!done.top?'top':OR[OR.indexOf(cur)+1]||OR.find(k=>!done[k]);if(nx==='top')castLoad();vKeep(cur,'npc',w&&(cur==='top'?'fam':nx||OR[0]));const mg=(n.fat*4.8+.4).toFixed(1);$('e').classList.remove('dinner');resultCard(w,n,sb,nx,mg);$('e').hidden=false;$('e').scrollTop=0;$('e').querySelector('section').focus({preventScroll:true});$('e').onclick=e=>{const b=e.target.closest('button');if(!b)return;au();if('d' in b.dataset){vWait(dinGo,'fam');return}if('n' in b.dataset){const k=nx||OR[0];vWait(()=>{cur=k;photo='';startG()},k);return}wtF=null;shown=false;if('t' in b.dataset){toTitle();return}photo='';reset()}};
+ }if(w){tpC=0;rec[cur]=(rec[cur]??(done[cur]?1:0))+1;los[cur]=0;done[cur]=photo||1;try{localStorage.slapN=JSON.stringify(rec);localStorage.slap=JSON.stringify(done)}catch{}}else los[cur]=(los[cur]||0)+1;const nx=cur==='top'?0:!left_()&&!done.top?'top':OR[OR.indexOf(cur)+1]||OR.find(k=>!done[k]);if(nx==='top')castLoad();vKeep(cur,'npc',w&&(cur==='top'?'fam':nx||OR[0]));const mg=(n.fat*4.8+.4).toFixed(1);$('e').classList.remove('dinner');resultCard(w,n,sb,nx,mg);if(w)playPrank();$('e').hidden=false;$('e').scrollTop=0;$('e').querySelector('section').focus({preventScroll:true});$('e').onclick=e=>{const b=e.target.closest('button');if(!b)return;au();if('d' in b.dataset){vWait(dinGo,'fam');return}if('n' in b.dataset){const k=nx||OR[0];vWait(()=>{cur=k;photo='';startG()},k);return}wtF=null;shown=false;if('t' in b.dataset){toTitle();return}photo='';reset()}};
 // ===== 主迴圈 =====
 let last=0;let snT=0;const snore=dt=>{if(!CH.sleepy||mode!=='play'||S.pk>0||S.st!=='talk')return snT=.1;if(vo){snT=Math.max(snT,.35);return}if((snT-=dt)<=0){snT=2.4;ns(.13,.75,260,1.5);tn(62,48,.7,.1,'sawtooth');tn(420,250,.8,.03,'sine',1.05)}};
 function tick(rd){restoreCast();T+=rd;cd-=rd;vTick(rd);roomTick();if(mode==='pro'){proTick(rd);return}if(mode==='din'){dinTick(rd);return}if(shoT>0&&(shoT-=rd)<=0)shoot();let dt=rd;if(hs>0){hs-=rd;dt=0;if(hs<=0&&sq0){letgo(sq0.vi,sq0.dir,sq0.P)}}else if(sl>0){sl-=rd;dt=rd*.24}

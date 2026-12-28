@@ -222,6 +222,53 @@ delete VB[cur][14];
 verify(!scornLine('sorry',12),'scorn still loading');
 VB[cur][14]=audio14;
 again();
+const pack15=VB[cur][15],bitsBook=antics[cur];
+verify(vAll().includes(anticsURL)&&vAll().includes('v/'+VV+'/'+cur+'15.mp3'),'offline antics');
+for(const e of Object.values(bitsBook).flat()){
+ speak(e,.2,0,{c:'s'});
+ verify(e.antics&&vo===talk.v&&vo.s.buffer===pack15&&vo.o+e[2]<pack15.duration,'antics audio');
+ verify(mOf(e).length===e[0].replace(/[^一-鿿]/g,'').length&&exOf(e).length===e.f.length,'antics face');
+}
+quips[cur].result='lose';again();
+verify(!comeback.bits.bit.rematch,'player lost');
+quips[cur].result='win';quips[cur].acts=[];again();
+const opening=comeback.bits;
+verify(opening.bit.rematch,'player won');
+S.t=.35;S.wait=1;opening.opened=true;
+rematchBit(opening);
+verify(opening.pose?.kind==='haunt'&&bitsBook.haunt.includes(vo?.e),'last win');
+quips[cur].result='lose';again();
+const bits=comeback.bits,props=()=>[FB.gainProp,FB.hauntProp,FB.idleProp].some(o=>o?.visible);
+const state=JSON.stringify(S);
+for(const kind of ['gain','haunt','idle','bluff','daze']){
+ startGesture(bits,kind);T+=.51;
+ verify(banterBody()&&anticsFace(MX.slice()),'acting '+kind);
+ if(kind==='gain')verify(FB.gainProp.visible,'missing prop');
+ restoreCast();
+ verify(!props(),'leftover props');
+ S.st='wind';verify(!currentGesture(),'move clear');S.st='talk';
+}
+verify(JSON.stringify(S)===state,'changed game');
+bits.pose=null;S.t=3;S.wait=.1;T+=3;
+verify(idleBit(bits),'idle');
+banterEvent('none');
+verify(!bits.pose&&bits.bit.caught>T&&!idleBit(bits),'caught');
+bits.bit.caught=0;startGesture(bits,'idle');
+banterHit({zone:'left'});
+verify(bits.bit.caught>T&&!bits.pose&&bits.bit.hit==='gain','ordinary slap catches idle');
+bits.bit.hit=null;bits.bit.shown.add('gain');S.hp=16;
+hitBit({});verify(bits.bit.hit==='bluff','holding it in');
+bits.bit.hit=null;bits.bit.shown.add('bluff');
+hitBit({strong:true});verify(bits.bit.hit==='daze','hard slap');
+verify(!bitLine('daze',.1),'short gap');
+delete VB[cur][15];
+verify(!bitLine('daze',10),'antics still loading');VB[cur][15]=pack15;
+clearBanter();verify(!bits.bit.hit&&!bits.bit.caught,'interrupt');
+quips[cur].stillWins=3;
+const prank=pickPrank('');
+quips[cur].stillWins=3;
+verify(prank&&prank!==pickPrank(''),'photo prank rotation');
+again();
 const acts=[];
 for(let i=0;i<3;i++){
  castHit({show:true,hp:10},.2,0);
@@ -293,7 +340,7 @@ def main():
             page.evaluate("""k=>{__t.go(k==='top2'?'top':k);if(k==='top2')__t.form2()}""", k)
             page.wait_for_function("__t.vOn() && __t.vRdy() && __t.VB[__t.cur]?.filter(Boolean).length===__t.VX.N[__t.cur]")
             page.evaluate("__t.check()")
-            print(k, "配音配對、改口、記仇、戰況、手勢、評語、語音時機、稀有照片和連續架擋通過", flush=True)
+            print(k, "配音配對、改口、記仇、戰況、手勢、評語、語音時機、稀有照片、偷懶、再戰和連續架擋通過", flush=True)
         page.unroute_all(behavior="wait")
         browser.close()
 

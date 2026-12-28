@@ -3,7 +3,7 @@ import ast
 import json
 import re
 import subprocess
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -58,14 +58,20 @@ def check_lips(text, encoded, duration, alphabet, n_finals, name):
         check(start * .02 < duration and end * .02 <= duration + .04, name, "嘴型超時")
 
 
-def check_actor(key, rows, folder, alphabet, n_finals, seen):
+def check_actor(key, rows, reactions, folder, alphabet, n_finals, seen):
     ids = {row[0] for row in rows}
     check(len(rows) == len(ids) == 200 and ids == set(range(200)), key, "編號應從 0 到 199")
     check({row[1] for row in rows} == TAGS, key, "情境分類不完整")
+    expected = Counter(cry=10, diz=8, early=2, late=2, wrong=2, fool=2, push=2, hurt=2, last=2, chain=4)
+    check(Counter(row[0] for row in reactions) == expected, key, "第 9 包情境或句數有誤")
     groups = defaultdict(list)
-    for number, tag, text, at, duration, lips, acting in rows:
-        name = f"{key} {number:03d} {text}"
-        check((tag == "rare") == (86 <= number <= 91), name, "彩蛋貼紙對應錯誤")
+    for number, tag, text, at, duration, lips, acting in rows + [[None, *r] for r in reactions]:
+        name = f"{key} {tag} {text}"
+        if number is None:
+            check(at // 1000 == 9, name, "情境反應應在第 9 包")
+        else:
+            check((tag == "rare") == (86 <= number <= 91), name, "彩蛋貼紙對應錯誤")
+            check(5 <= at // 1000 <= 8, name, "一般回嘴應在第 5 到 8 包")
         check(han(text) and han(text) not in seen, name, "重複或空白台詞")
         seen.add(han(text))
         check_lips(text, lips, duration, alphabet, n_finals, name)
@@ -74,7 +80,7 @@ def check_actor(key, rows, folder, alphabet, n_finals, seen):
         check(len(acting) == len(parts), name, "台詞分段和表情數量不同")
         check(re.fullmatch(f"[a-zA-D{extra}]+", acting), name, "有其他角色專用的表情")
         groups[int(at // 1000)].append((at % 1000, duration, name))
-    check(set(groups) == {5, 6, 7, 8}, key, "音檔編號錯誤")
+    check(set(groups) == {5, 6, 7, 8, 9}, key, "音檔編號錯誤")
     for part, intervals in sorted(groups.items()):
         sound = decode(folder / f"{key}{part}.mp3")
         prev = None
@@ -101,6 +107,8 @@ def main():
     src = (ROOT / "index.html").read_text(encoding="utf-8")
     folder = ROOT / "v" / re.search(r'const VV="(\d+)"', src)[1]
     manifest = re.search(r'replyURL=`v/\$\{VV\}/([\w.-]+)`', src)[1]
+    extra = re.search(r'reactionURL=`v/\$\{VV\}/([\w.-]+)`', src)[1]
+    reactions = json.loads((folder / extra).read_text(encoding="utf-8"))
     suffix = re.search(r'roomURL=k=>`v/\$\{VV\}/scene-\$\{k\}(\d+\.mp3)`', src)[1]
     alphabet = re.search(r'const VC="([^"]+)"', src)[1]
     n_finals = len(ast.literal_eval(re.search(r'MFN=(\[.*?\])', src)[1]))
@@ -109,11 +117,11 @@ def main():
     check(len(seen) > 1000, "VX", "請檢查原配音格式")
     book = json.loads((folder / manifest).read_text(encoding="utf-8"))
     rooms = json.JSONDecoder().raw_decode(src.split("const roomCues=", 1)[1])[0]
-    check(set(book) == set(rooms) == ACTORS, manifest, "八位對手應各有一套回嘴和場景音")
+    check(set(book) == set(reactions) == set(rooms) == ACTORS, manifest, "八位對手應各有一套回嘴和場景音")
     for key in sorted(ACTORS):
-        check_actor(key, book[key], folder, alphabet, n_finals, seen)
+        check_actor(key, book[key], reactions[key], folder, alphabet, n_finals, seen)
         check_room(key, rooms[key], folder / f"scene-{key}{suffix}")
-        print(key, "200 句、4 包回嘴、2 段場景循環通過檢查")
+        print(key, "200 句回嘴、36 句情境反應、2 段場景循環通過檢查")
 
 
 if __name__ == "__main__":

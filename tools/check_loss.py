@@ -50,7 +50,7 @@ def check_loss(page, actor, wide):
     assert before == page.evaluate(score), actor
     first = page.evaluate("__t.talk?.e[0]")
     # 第二掌會接本人錄好的情境回嘴。連揮時不能截斷第一句，更不能改寫戰績。
-    page.wait_for_function("__t.VB[__t.cur]?.filter(Boolean).length === 9")
+    page.wait_for_function("__t.VB[__t.cur]?.filter(Boolean).length === __t.VX.N[__t.cur]")
     page.touchscreen.tap(x - r * .26, y)
     page.wait_for_function("""() => {
         const t=__t, v=t.vo

@@ -188,6 +188,40 @@ delete VB[cur][13];
 verify(!tryLead(10)&&!feedLine(10),'no audio yet');
 VB[cur][13]=bundle;
 again();
+const extra=scorn[cur],audio14=VB[cur][14];
+verify(vAll().includes(scornURL)&&vAll().includes('v/'+VV+'/'+cur+'14.mp3'),'offline scorn');
+for(const e of Object.values(extra).flat()){
+ speak(e,.2,0,{c:'s'});
+ verify(e.scorn&&vo===talk.v&&vo.s.buffer===audio14&&vo.o+e[2]<audio14.duration,'scorn audio');
+ verify(mOf(e).length===e[0].replace(/[^一-鿿]/g,'').length&&exOf(e).length===e.f.length,'scorn face');
+}
+again();
+const pace=comeback.show.timing;
+for(const m of [{k:'b'},{k:'K'},{free:true},{st:'sham'}])
+ banterEvent('hit',[{k:'n',st:'suck',fat:.98,...m}]);
+verify(comeback.show.timing===pace,'bonus ignored');
+const beforeTime=nextSlap(),normal={k:'n',st:'suck',fat:.97};
+banterEvent('hit',[normal]);
+verify(nextSlap()>beforeTime&&quips[cur].timing===comeback.show.timing,'adapt timing');
+const slow=nextSlap();banterEvent('hit',[{...normal,fat:.01}]);
+verify(nextSlap()<slow,'fast timing');
+const unseen=JSON.stringify(S);
+for(const kind of ['sneer','crack']){
+ startGesture(comeback.bits,kind);T+=.5;
+ verify(banterBody()&&scornFace(MX.slice()),'pose '+kind);
+ restoreCast();
+ verify(![FB.jeer,FB.banknote,FB.habitProp,FB.beckon].some(o=>o?.visible),'prop residue');
+ S.st='wind';verify(!currentGesture(),'urgent');S.st='talk';
+}
+verify(JSON.stringify(S)===unseen,'scorn changes play');
+quips[cur].plain=3;
+const pose=photoTake();
+quips[cur].plain=3;
+verify(pose&&photoTake()!==pose,'rare photo rotation');
+delete VB[cur][14];
+verify(!scornLine('sorry',12),'scorn still loading');
+VB[cur][14]=audio14;
+again();
 const acts=[];
 for(let i=0;i<3;i++){
  castHit({show:true,hp:10},.2,0);
@@ -226,9 +260,19 @@ T+=.56;catchHands();
 verify(talk?.c==='dare'&&show.dare.includes(vo?.e),'beckon');
 doSlap([],1,0,h.x,h.y,1);
 verify(talk?.c==='parry'&&!victor.invite&&!FB.beckon.visible&&parry,'interrupt dare');
+for(const n of [2,3]){
+ T+=.2;doSlap([],-1,0,h.x,h.y,1);
+ T+=n===2?.2:.64;catchHands();
+ verify(parry.streak===n&&his.visible&&FB.offhand.visible,'double block');
+ if(n===3)verify(parry.dust,'brush cuff');
+}
+vStop();talk=null;T+=.04;catchHands();
+verify(!guard.pending,"guard reply flushed");
+vStop();talk=null;T+=3.1;catchHands();catchHands();T+=1;catchHands();
+verify(talk?.c==='dare'&&vo?.e===extra.cuff[1]&&!FB.offhand.visible,'cuff reply');
 verify(JSON.stringify([S.n,S.bowl,S.hp,S.t,localStorage.bmReplies])===frozen,'frozen');
 again();
-verify(!talk&&!vo&&!parry&&!victor&&!stageResult(),'restart');
+verify(!talk&&!vo&&!parry&&!victor&&!FB.offhand?.visible&&!stageResult(),'restart');
 hit('low');S.over='win';mode='fin';photo='';fin();
 verify(lines.low.some(e=>e[0]===$('e').querySelector('.quip')?.textContent),'win');
 again();
@@ -249,7 +293,7 @@ def main():
             page.evaluate("""k=>{__t.go(k==='top2'?'top':k);if(k==='top2')__t.form2()}""", k)
             page.wait_for_function("__t.vOn() && __t.vRdy() && __t.VB[__t.cur]?.filter(Boolean).length===__t.VX.N[__t.cur]")
             page.evaluate("__t.check()")
-            print(k, "配音配對、改口、記仇、戰況、手勢、評語和架擋通過", flush=True)
+            print(k, "配音配對、改口、記仇、戰況、手勢、評語、語音時機、稀有照片和連續架擋通過", flush=True)
         page.unroute_all(behavior="wait")
         browser.close()
 

@@ -136,6 +136,58 @@ for(const kind of ['guard','roll','clap','tap','rub','habit']){
  S.st='wind';verify(!currentGesture(),'yield');S.st='talk';
 }
 again();
+const show=heckle[cur],bundle=VB[cur][13];
+verify(vAll().includes(heckleURL)&&vAll().includes('v/'+VV+'/'+cur+'13.mp3'),'offline acting');
+for(const e of Object.values(show).flat()){
+ speak(e,.2,0,{c:'retort'});
+ verify(vo===talk.v&&vo.s.buffer===bundle&&vo.o+e[2]<bundle.duration,'acting audio');
+ verify(mOf(e).length===e[0].replace(/[^一-鿿]/g,'').length&&exOf(e).length,'acting face');
+}
+for(const i of [0,1]){
+ for(const interrupt of [false,true]){
+  again();
+  speak(show.lead[i],.3,0,{c:'s'});
+  const voice=vo;
+  if(interrupt){
+   const c=HC(),m=__t.spawn('n',{sp:2,x:{st:'suck',fat:.15}});
+   doSlap([m.id],1,0,c.x,c.y,1);
+   verify(vo===voice&&comeback.show.cue?.hit,'wait for pivot');
+  }
+  voice.s.onended();talk=null;
+  comeback.show.cue.end=replyTime()-.65;
+  showTick();
+  verify(!comeback.show.cue&&vo?.e===show[interrupt?'pivot':'finish'][i],'paired ending');
+ }
+}
+again();speak(show.lead[0],.2,0,{c:'s'});vStop();verify(!comeback.show.cue,'cancelled lead');
+again();speak(show.lead[1],.2,0,{c:'s'});S.st='wind';showTick();verify(!comeback.show.cue,'attack priority');
+again();
+comeback.show.recent=[jokeMask(['加班'])];
+const topics=spaceJokes([['明天要打卡'],['換成獎金']]);
+verify(topics.length===1&&topics[0][0]==='換成獎金','joke spacing');
+const fed=__t.spawn('n',{sp:2,x:{st:'suck',fat:.6,free:true}});
+showTick();verify(!comeback.show.watched,'reward');
+fed.free=false;fed.k='b';showTick();verify(!comeback.show.watched,'bee');
+fed.k='n';showTick();T+=.15;showTick();
+verify(comeback.show.watched?.id===fed.id&&show.feed.includes(vo?.e),'watch');
+const once=vo;once.s.onended();talk=null;showTick();verify(!vo,'one comment');
+again();
+const act=comeback.bits,raw=JSON.stringify(S);
+comeback.show.slip={until:T+1,rare:true};
+banterTick(act);T+=.47;
+verify(currentGesture()?.kind==='outtake'&&banterBody(),'outtake');restoreCast();
+verify(raw===JSON.stringify(S)&&!FB.habitProp?.visible&&!FB.paper?.visible&&!FB.tuft?.visible&&!FB.monocle?.visible,'restore outtake');
+__t.spawn('n',{sp:2,x:{st:'land'}});banterTick(act);
+verify(!currentGesture(),'move away');
+for(const [i,score] of [{ok:6,bad:1},{ok:4,max:3,bad:6},{pf:2},{bad:5}].entries()){
+ again();Object.assign(S.n,score);prepareReview(true);
+ verify(comeback.show.review?.e===show.review[i]&&reviewMarkup().includes(show.review[i][0]),'score '+i);
+}
+again();
+delete VB[cur][13];
+verify(!tryLead(10)&&!feedLine(10),'no audio yet');
+VB[cur][13]=bundle;
+again();
 const acts=[];
 for(let i=0;i<3;i++){
  castHit({show:true,hp:10},.2,0);
@@ -167,6 +219,14 @@ verify(vo?.e.kind==='high'&&vo.s.buffer===pack&&$('e').querySelector('.quip').te
 const old=vo,stats=JSON.stringify(S.n),h=HC();
 doSlap([],1,0,h.x,h.y,1);
 verify(vo!==old&&talk.c==='parry'&&parry&&S.bowl===0&&JSON.stringify(S.n)===stats,'block');
+const frozen=JSON.stringify([S.n,S.bowl,S.hp,S.t,localStorage.bmReplies]);
+vStop();talk=null;T+=2.6;catchHands();catchHands();T+=.5;catchHands();
+verify(victor.invite&&FB.beckon?.visible,'peek');
+T+=.56;catchHands();
+verify(talk?.c==='dare'&&show.dare.includes(vo?.e),'beckon');
+doSlap([],1,0,h.x,h.y,1);
+verify(talk?.c==='parry'&&!victor.invite&&!FB.beckon.visible&&parry,'interrupt dare');
+verify(JSON.stringify([S.n,S.bowl,S.hp,S.t,localStorage.bmReplies])===frozen,'frozen');
 again();
 verify(!talk&&!vo&&!parry&&!victor&&!stageResult(),'restart');
 hit('low');S.over='win';mode='fin';photo='';fin();
@@ -189,7 +249,7 @@ def main():
             page.evaluate("""k=>{__t.go(k==='top2'?'top':k);if(k==='top2')__t.form2()}""", k)
             page.wait_for_function("__t.vOn() && __t.vRdy() && __t.VB[__t.cur]?.filter(Boolean).length===__t.VX.N[__t.cur]")
             page.evaluate("__t.check()")
-            print(k, "配音配對、記仇、戰況、手勢、結算、架擋通過", flush=True)
+            print(k, "配音配對、改口、記仇、戰況、手勢、評語和架擋通過", flush=True)
         page.unroute_all(behavior="wait")
         browser.close()
 

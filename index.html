@@ -176,6 +176,37 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #e .lastBug:after{content:"";position:absolute;right:-7%;bottom:30%;width:18%;height:4px;transform:rotate(16deg);border-block:2px solid var(--k)}
 @media(prefers-reduced-motion:reduce){#e .lastBug{animation:none}}
 
+#e .verdict{display:flex;align-items:center;gap:.55em;padding:.36em .44em;background:#ffe69c;color:#29191e;border-inline-start:4px solid var(--accent);font-weight:900;font-size:clamp(13px,3.55vw,16px);line-height:1.32;margin:8px 0 0;text-wrap:pretty}
+#e .verdict b{display:inline-block;flex-shrink:0;font-size:.8em;background:#2a1721;color:#fff9df;padding:.22em .48em;transform:rotate(-3deg)}
+#e .lost .verdict{margin:0 0 8px}
+@media(max-height:690px),(max-width:350px){
+ #e .verdict{font-size:13px;padding:3px .25em;margin-top:5px;gap:.38em}
+ #e .lost .verdict{margin-bottom:5px}
+}
+@media(orientation:landscape) and (min-width:535px) and (max-height:630px){
+ #e .won .verdict,#e .won .totals,#e .won .buttons{grid-column:2}
+ #e .verdict{font-size:clamp(11px,1.92vw,14px)}
+}
+@media(orientation:landscape) and (min-width:535px) and (max-height:460px){
+ #e .won .lead{grid-column:1;grid-row:2/6;gap:4px;padding-bottom:24px}
+ #e .won .totals{grid-column:1;grid-row:5;margin:0;align-self:end}
+ #e .won .buttons{display:grid;grid-template-columns:1fr 1.03fr;gap:6px;align-items:stretch}
+ #e .won .two{margin:0;gap:6px;display:grid;grid-template-columns:1fr 1fr}
+ #e .won .buttons button{font-size:clamp(16px,3vw,21px);padding:4px 1px;line-height:1.12;min-height:45px}
+ #e .won .buttons .s{font-size:clamp(15px,2.6vw,18px)}
+ #e .won .buttons button small{display:block;font-size:11px;letter-spacing:-.04em}
+ #e .won .buttons button small svg{vertical-align:middle;width:11px;height:11px}
+ #e .won .verdict{font-size:clamp(12px,1.8vw,14px)}
+ #e .won .ph{max-width:min(28vh,120px)}
+ #e .won .buttons .s{letter-spacing:-.05em}
+}
+@media(orientation:landscape) and (min-width:535px) and (max-height:345px){
+ #e .won .totals{font-size:11px}
+ #e .won .verdict{margin-top:3px;padding-block:2px}
+ #e .won .buttons button{padding-block:2px;min-height:42px}
+ #e .won .buttons .s{font-size:14px;padding-inline:0}
+ #e .won .plot{font-size:12px}
+}
 #e .totals{text-align:center;font-size:13px;line-height:1.3;color:#574250;margin:8px 0 0}
 #e .won .totals+.buttons{margin-top:8px}
 @media(max-height:690px),(max-width:350px){
@@ -828,7 +859,7 @@ const vHas=(k,e)=>!!(VB[k]&&VB[k][e[1]/1000|0]),vRdy=(k=cur)=>!!(VB[k]&&VB[k][0]
   // 每一包開頭有一聲記號（第 0.1 秒），有的手機解開 mp3 會多一小段空白，用它對時間
   const c=b.getChannelData(0),R_=b.sampleRate;let q=0;while(q<R_*.4&&Math.abs(c[q])<.2)q++;b.o_=q<R_*.4?q/R_-.1:0;if(vKp.includes(k)){(VB[k]=VB[k]||[])[i]=b;if(i)VF[id]=2}else if(i)VF[id]=0}).finally(()=>{delete VD[id]})},
  // 先載誰：現在這個人的第 0 包（馬上）→ 在標題畫面就載其他人的第 0 包，開打了就先載他剩下的
- vPump=()=>{const a=vKp.map(k=>k+0),r=vKp.flatMap(k=>(roomCues[k]?(mode==='play'||mode==='pro'?[9,10,11,12,5,1,6,2,7,3,8,4]:[9,10,11,12,5,1]):Array.from({length:VX.N[k]-1},(_,i)=>i+1)).map(i=>k+i)),o=OR.map(k=>k+0),L=(mode==='title'?[...a,...o,...r]:[...a,...r,...o]).filter((i,j,L)=>!VF[i]&&L.indexOf(i)===j);for(const id of L){if(vRun>1&&!a.includes(id))break;VF[id]=1;vRun++;fetch(`v/${VV}/${id}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{const actor=voiceRole(id);if(id!==actor+'0'&&!vKp.includes(actor)){VF[id]=0;return}VF[id]=b;vBad=0;return vOpen(id)}).catch(()=>{vBad++;VF[id]=1;setTimeout(()=>{VF[id]=0;vPump()},Math.min(9000,1500*vBad))}).then(()=>{vRun--;vPump()})}},
+ vPump=()=>{const a=vKp.map(k=>k+0),r=vKp.flatMap(k=>(roomCues[k]?(mode==='play'||mode==='pro'?[9,10,11,12,13,5,1,6,2,7,3,8,4]:[9,10,11,12,13,5,1]):Array.from({length:VX.N[k]-1},(_,i)=>i+1)).map(i=>k+i)),o=OR.map(k=>k+0),L=(mode==='title'?[...a,...o,...r]:[...a,...r,...o]).filter((i,j,L)=>!VF[i]&&L.indexOf(i)===j);for(const id of L){if(vRun>1&&!a.includes(id))break;VF[id]=1;vRun++;fetch(`v/${VV}/${id}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{const actor=voiceRole(id);if(id!==actor+'0'&&!vKp.includes(actor)){VF[id]=0;return}VF[id]=b;vBad=0;return vOpen(id)}).catch(()=>{vBad++;VF[id]=1;setTimeout(()=>{VF[id]=0;vPump()},Math.min(9000,1500*vBad))}).then(()=>{vRun--;vPump()})}},
  // 記憶體裡只留用得到的人
  vKeep=(...a)=>{vKp=a=a.filter(Boolean);for(const k in VB)if(!a.includes(k)){delete VB[k];for(let i=1;i<VX.N[k];i++)if(VF[k+i]===2)VF[k+i]=0}a.forEach(k=>vOpen(k+0)?.catch(()=>{VF[k+0]=0;vPump()}));vPump()},
  // 聲音到了才做 f（通常早就到了；最多等 8 秒，網路斷了就直接開始）
@@ -836,7 +867,7 @@ const vHas=(k,e)=>!!(VB[k]&&VB[k][e[1]/1000|0]),vRdy=(k=cur)=>!!(VB[k]&&VB[k][0]
  vLat=()=>Math.min(.3,A.outputLatency||A.baseLatency||0),
  vStop=(f=.03)=>{const v=vo;vo=null;if(!v||!A)return;returnLine(v);const n=A.currentTime;try{v.q.gain.cancelScheduledValues(n);v.q.gain.setTargetAtTime(0,n,f/3);v.s.stop(n+f*1.6)}catch{}},
  // g 音量、r 快慢（慢動作用）、t 晚幾秒、far 越飛越遠、lp 隔著玻璃
- vPlay=(k,e,{g=1,r=1,t=0,far=0,lp=0,x=0}={})=>{if(pau&&!x)return null;if(k!=='npc'&&!x)vStop(mode==='play'?.009:.03);const bz_=k==='top'&&CH.k==='top2'&&!x;if(bz_)r*=1.05;const b=VB[k]&&VB[k][e[1]/1000|0];if(!b){vPump();return null}if(!vOn())return null;const at=e[1]%1000+b.o_,s=A.createBufferSource(),q=A.createGain(),n=A.currentTime+t+(mode==='play'&&!x?.016:0),D=e[2]/r;s.buffer=b;s.playbackRate.value=r;let o=s;if(far||lp){const f=A.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(lp||9000,n);if(far)f.frequency.exponentialRampToValueAtTime(900,n+D);s.connect(f);o=f}if(bz_){const a=A.createGain(),z=A.createOscillator(),d=A.createGain();a.gain.value=.64;z.type='sawtooth';z.frequency.value=92;d.gain.value=.36;z.connect(d).connect(a.gain);z.start(n);z.stop(n+D+.1);o.connect(a);o=a}o.connect(q).connect(bus('v'));q.gain.setValueAtTime(g,n);if(far)q.gain.linearRampToValueAtTime(g*.15,n+D);s.start(n,Math.max(0,at),e[2]+.05);const v={s,q,e,t0:n,r,g,c:b.getChannelData(0),R:b.sampleRate,o:at};if(k==='npc'||x){storyVoices.add(v);s.onended=()=>storyVoices.delete(v);return v}s.onended=()=>{if(vo===v)vo=null};return vo=v},
+ vPlay=(k,e,{g=1,r=1,t=0,far=0,lp=0,x=0}={})=>{if(pau&&!x)return null;if(k!=='npc'&&!x)vStop(mode==='play'?.009:.03);const bz_=k==='top'&&CH.k==='top2'&&!x;if(bz_)r*=1.05;const b=VB[k]&&VB[k][e[1]/1000|0];if(!b){vPump();return null}if(!vOn())return null;const at=e[1]%1000+b.o_,s=A.createBufferSource(),q=A.createGain(),n=A.currentTime+t+(mode==='play'&&!x?.016:0),D=e[2]/r;s.buffer=b;s.playbackRate.value=r;let o=s;if(far||lp){const f=A.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(lp||9000,n);if(far)f.frequency.exponentialRampToValueAtTime(900,n+D);s.connect(f);o=f}if(bz_){const a=A.createGain(),z=A.createOscillator(),d=A.createGain();a.gain.value=.64;z.type='sawtooth';z.frequency.value=92;d.gain.value=.36;z.connect(d).connect(a.gain);z.start(n);z.stop(n+D+.1);o.connect(a);o=a}o.connect(q).connect(bus('v'));q.gain.setValueAtTime(g,n);if(far)q.gain.linearRampToValueAtTime(g*.15,n+D);s.start(n,Math.max(0,at),e[2]+.05);const v={s,q,e,t0:n,r,g,c:b.getChannelData(0),R:b.sampleRate,o:at};if(k==='npc'||x){storyVoices.add(v);s.onended=()=>storyVoices.delete(v);return v}s.onended=()=>{if(vo===v){vo=null;reviewAfter(v)}};return vo=v},
  // 現在這一刻有多大聲（嘴巴跟著開）
  vLv=()=>{const v=vo;if(!v||!A)return 0;const i=(v.o+(A.currentTime-v.t0-vLat())*v.r)*v.R|0;if(i<0)return 0;let s=0;for(let j=0;j<1200;j+=8){const x=v.c[i+j]||0;s+=x*x}return Math.min(1,Math.sqrt(s/150)*3.6)},
  nsay=(id,o)=>{const e=VX.npc[id][0],v=vPlay('npc',e,o);nvo=v?{v,id,d:e[2]}:null;return v};
@@ -899,7 +930,7 @@ function roomTick(){
 // 戰鬥中只用當前角色的聲道。結局、前情的原班配音各自照劇情播放。
 const replyURL=`v/${VV}/replies1.json`,replyBook={};
 const replyN=4;
-for(const k in roomCues)VX.N[k]=5+replyN+4;
+for(const k in roomCues)VX.N[k]=5+replyN+5;
 let replyFetch,replyRetry=0;
 function loadReplies(){
  if(replyFetch||performance.now()<replyRetry)return replyFetch;
@@ -919,6 +950,7 @@ const reactionURL=`v/${VV}/reactions1.json`,reactions={};
 const encounterURL=`v/${VV}/encounters1.json`,encounters={};
 const tauntURL=`v/${VV}/taunts1.json`,taunts={};
 const banterURL=`v/${VV}/banter1.json`,banter={};
+const heckleURL=`v/${VV}/heckle1.json`,heckle={};
 function reactionLoader(url,dest){
  let request,retry=0;
  return ()=>{
@@ -931,7 +963,7 @@ function reactionLoader(url,dest){
      const group=book[kind]??=[];
      const e=[text,at,d];e.k=k;e.kind=kind;e.take=group.length;e.s=s;e.f=f;
      if(dest===banter)e.banter=true;
-     e.c=dest===banter||dest===taunts||['chain','answer','arc','deny','secret'].includes(kind)?'reply':
+     e.c=dest===heckle||dest===banter||dest===taunts||['chain','answer','arc','deny','secret'].includes(kind)?'reply':
       ['diz','learn','brow'].includes(kind)?'diz':kind==='cry'?'cry':'hurt';
      if(kind==='chain'){e.tag=kind;e.id=200+group.length}
      if(start&&(dest===taunts||dest===banter))e.short=punchline(e,start);
@@ -944,8 +976,9 @@ function reactionLoader(url,dest){
 }
 const loadTaunts=reactionLoader(tauntURL,taunts);
 const loadBanter=reactionLoader(banterURL,banter);
+const loadHeckle=reactionLoader(heckleURL,heckle);
 const loadReactions=reactionLoader(reactionURL,reactions),loadEncounters=reactionLoader(encounterURL,encounters);
-loadReactions();loadEncounters();loadTaunts();loadBanter();
+loadReactions();loadEncounters();loadTaunts();loadBanter();loadHeckle();
 // 以整句記錄輪替，換錄法或重開遊戲也不重抽。同類沒聽完前先找放得下的新句。
 function reactionLine(kind,original=[],fits=()=>true){
  const key=cur+'_'+kind,old=Array.isArray(BGV[key])?BGV[key]:[];
@@ -1092,7 +1125,8 @@ function freshAct(list,key){
   if(age<best){best=age;pool=[]}
   if(age===best)pool.push(x);
  }
- return pool[Math.floor(rollLine()*pool.length)];
+ const options=spaceJokes(pool);
+ return options[Math.floor(rollLine()*options.length)];
 }
 const actID=e=>e.kind+e.take;
 // 短句的起點逐句聽過，取自同一段錄音的自然停頓。對嘴、字幕和表情一起從後半句開始。
@@ -1113,6 +1147,161 @@ function stageLine(kind,room){
  const list=taunts[cur]?.[kind]?.map(e=>stageFit(e,room)).filter(Boolean);
  return freshAct(list,actID);
 }
+// 梗的分類只影響選台詞。原來的長短篩選、提示與個人台詞輪替先做。
+const jokeSubjects=[
+ /加班|下班|打卡|全勤|工時|遲到|請假|值班|代班/,/年終|薪水|加薪|扣薪|獎金|底薪|津貼|調薪/,
+ /加新工作|報表|開會|簡報|簽呈|退件|文件|考核|績效|試用期/,/睡|做夢|打盹|午休|打呼|枕頭|鬧鐘/,
+ /轉給|分擔|收到|交接|幫你回|已讀|回信/,/座位|讓座|位子|坐|站著|博愛座/,/袋|買菜|蔥|高麗菜/,
+ /車門|刷卡|司機|按鈴|下車|終點|過站/,/高音|低音|破音|音量|走音|降調|半個調/,/掌聲|打鼓|節拍|拍子|伴奏|進拍/,
+ /點歌|副歌|老歌|一首|麥克風|搶麥/,/直播|觀眾|按讚|粉絲|訂閱|熱門|流量/,/自拍|美顏|美肌|上鏡|拍照|錄到|剪片|濾鏡/,
+ /插隊|排隊|你前面|你後面|排在|往前|後面排|排兩次|排到/,/找錢|鈔票|零錢|一份|請客|出錢|找得開/,
+ /結婚|單身|婚期|相親|交往|喜酒|對象|牽手|緣分|生小孩|幾胎/,/親戚|家族群|保密|全家|轉發|傳出去|群組/,
+ /股東|股價|股票|收購|漲停|養套殺|公司給你/,/利息|負債|折舊|抵稅|身價|價值|債也給你|按秒/,
+ /手痠|手抖|手酸|手累/,/蚊子吃|吃飽|吸飽|吸血|吃完|等牠/,/眼鏡|假髮|禿頭|髮型|瀏海/,
+ /臉腫|還腫|消腫|腫成|腫到|腫了|冰敷/,/牙齒|門牙|假牙|補牙/,/紅包|壓歲錢|過年|年夜飯/
+];
+const subjects=new WeakMap();
+function jokeMask(e){
+ if(!Array.isArray(e)||typeof e[0]!=='string')return 0;
+ if(!subjects.has(e)){
+  const text=e[0].replaceAll('|','');
+  let mask=0;
+  for(let i=0;i<jokeSubjects.length;i++)if(jokeSubjects[i].test(text))mask|=1<<i;
+  subjects.set(e,mask);
+ }
+ return subjects.get(e);
+}
+function sameJoke(e){
+ const recent=comeback?.show.recent;
+ return !!recent?.some(n=>n&jokeMask(e));
+}
+function spaceJokes(list){
+ if(list.length<2||!Array.isArray(list[0]))return list;
+ const novel=list.filter(e=>!sameJoke(e));
+ return novel.length?novel:list;
+}
+function showMemory(memo){
+ const recent=Array.isArray(memo.topics)?memo.topics.filter(Number.isInteger).slice(-3):[];
+ return {recent,cue:null,started:false,opening:rollLine()<.42,watched:null,fullUntil:0,commented:false,slip:null,plays:0,review:null};
+}
+function clearShow(){
+ const q=comeback.show;
+ q.cue=q.watched=q.slip=null;q.fullUntil=0;q.opening=false;
+}
+function noteShow(e,v,c){
+ const q=comeback.show;
+ if(e.kind==='lead'){
+  q.opening=false;
+  q.started=true;
+  q.cue={voice:v,hit:false,beat:S.bt,take:e.take,end:v.t0+e[2]/v.r};
+ }
+ if(e.kind==='feed')q.commented=true;
+ if(e.kind==='dare')return;
+ if(mode!=='play'||S.over||!['s','retort','w'].includes(c))return;
+ if(heckle[cur]?.[e.kind]?.includes(e))rememberAct(actID(e));
+ q.recent.push(jokeMask(e));if(q.recent.length>3)q.recent.shift();
+ quips[cur].topics=q.recent;saveQuips();
+}
+// 有餘裕說完兩種結尾才起頭。被中斷或遇到出招就丟掉這半句。
+function tryLead(room){
+ const q=comeback.show,book=heckle[cur];
+ if(!book||q.started||q.cue||S.hp>=68||S.ph>slN||S.ht>=2.4&&nxM({...S})!=='0')return;
+ const near=S.mos.some(m=>!m.dead&&!m.free&&m.k!=='b'&&m.st!=='away'&&!cov(S,m));
+ if(!q.opening&&rollLine()>(near?.77:.24))return;
+ const leads=book.lead.filter(e=>{
+  const parts=[e,book.pivot[e.take],book.finish[e.take]];
+  return parts.every(x=>x&&vHas(cur,x))&&e[2]+Math.max(parts[1][2],parts[2][2])+(cur==='sing'?.24:.29)<=room*(CH.k==='top2'?1.05:1);
+ });
+ return freshAct(leads,actID);
+}
+function showHit(p){
+ const q=comeback.show;
+ if(q.cue&&q.cue.beat===S.bt&&replyTime()<=q.cue.end+.78)q.cue.hit=true;
+ q.watched=null;
+ const ready=comeback.total>=(quips[cur].outtake||0)+5;
+ if(!q.plays&&ready&&S.hp<79&&S.st!=='qk'&&!S.king&&(p.strong||p.combo||rollLine()<.24))
+  q.slip={until:T+7,rare:q.slip?.rare??rollLine()<.16};
+}
+function finishLead(q){
+ const a=q.cue;
+ if(!a)return;
+ const now=replyTime();
+ if(a.beat!==S.bt||S.st!=='talk'||S.nt||S.bs||S.king||S.hp>=88||cut||frm||now>a.end+.87||
+    vo&&vo!==a.voice||pendingAnswer()){q.cue=null;return}
+ if(vo||now<a.end+(a.hit?.12:cur==='sing'?.16:.25))return;
+ const last=heckle[cur][a.hit?'pivot':'finish'][a.take],room=replyRoom();
+ // 蚊子才剛停穩，多留一點停頓等這一掌。能說完才等。
+ if(!a.hit&&now<a.end+.63&&room>last[2]+.52&&liveFace()&&S.pk<=0)return;
+ const e=stageFit(last,room-.08);
+ q.cue=null;
+ if(!e||!vOn())return;
+ if(a.hit)comeback.queue=null;
+ speak(e,.19,+a.hit,{c:'retort'});
+}
+function feedLine(room){
+ const q=comeback.show;
+ if(!q.fullUntil||T>q.fullUntil||q.commented||q.cue||comeback.bits.pair||S.ht>=2.4&&nxM({...S})!=='0'||
+   comeback.stage.boast||pendingAnswer()||S.hp>=80||S.ph>slN||S.st!=='talk'||S.bs||S.nt||S.pk>0||S.king||S.over||frm||cut)return;
+ return freshAct(heckle[cur]?.feed.filter(e=>stageFit(e,room)),actID);
+}
+function showTick(){
+ const q=comeback.show;
+ if(S.over||S.king||frm||mode!=='play'){clearShow();return}
+ if(q.cue)finishLead(q);
+ // 留一點開場空白對準第一隻蚊子。只在原有的閒聊時間內調整，鄰居要趕在高音前說完。
+ if(q.opening&&S.t<1.3&&!q.started&&S.st==='talk'&&!comeback.queue&&!S.bs&&!S.nt&&!cut&&
+    S.wait<3&&!S.mos.length&&!S.hp&&!vo&&!talk&&!mmC&&vOn()&&heckle[cur]&&vHas(cur,heckle[cur].lead[0])){
+  const at=cur==='sing'?.03:cur==='boss'?.79:cur==='top'?.85:1.04;
+  if(S.t<at){talkT=Math.max(talkT,at-S.t+.04);return}
+  const e=tryLead(replyRoom()-(cur==='sing'?0:.06));
+  q.opening=false;
+  if(e){speak(e,.3,0,{c:'s'});talkT=.4}
+ }
+ if(S.t>=1.3||S.hp)q.opening=false;
+ if(S.st!=='talk'||S.bs||S.sh||S.pk>0||S.nt||cut||S.stg>0){q.watched=null;return}
+ // 只看正在吸血、玩家可以打到的普通目標。蜜蜂、假死、額頭獎勵和大蚊子不算。
+ const seen=q.watched;
+ const m=S.mos.find(m=>!m.dead&&!m.free&&m.k!=='b'&&m.k!=='K'&&!cov(S,m)&&
+  (m.st==='suck'||m.st==='full')&&m.fat>=.53);
+ if(m){
+  if(seen?.id!==m.id)q.watched={id:m.id,at:T};
+  // 蚊子吸到半飽才算。被拍中後的第一個空檔仍然可以嘲諷。
+  if(T-q.watched.at>=.11)q.fullUntil=T+1.75;
+ }else q.watched=null;
+ if(comeback.queue||!vOn()||vo||talk||!m)return;
+ const e=feedLine(replyRoom()-.34);
+ if(e)speak(e,.2,0,{c:'retort'});
+}
+// 每局的評語只看本場數字。特殊表現同時達標，輪流挑選。
+function prepareReview(w){
+ const n=S.n,lines=heckle[cur]?.review;
+ if(!lines||!n.ok&&!n.pf&&!n.none&&!n.bad)return;
+ const list=[];
+ if(n.max>=3)list.push(1);
+ if(n.pf>=2||!n.ok&&n.pf)list.push(2);
+ if(n.ok&&n.ok>=2*((n.none||0)+n.bad))list.push(0);
+ if(!list.length)list.push(3);
+ const e=freshAct(list.map(i=>lines[i]),actID);
+ if(!e)return;
+ comeback.show.review={e,w};
+ rememberAct(actID(e));
+}
+function reviewMarkup(){
+ const e=comeback.show.review?.e;
+ if(!e)return '';
+ const title=['命中','連拍','閃躲','效率'][e.take];
+ return '<p class="verdict"><b>'+title+'評語</b><span>'+e[0]+'</span></p>';
+}
+function playEnd(e){
+ const v=vPlay(cur,e);
+ if(v&&comeback.show.review)comeback.show.review.after=v;
+}
+function reviewAfter(v){
+ const r=comeback?.show.review;
+ if(!r||r.after!==v||r.read||!r.w||!shown||mode!=='fin'||document.hidden||$('e').hidden||$('e').classList.contains('dinner'))return;
+ r.after=null;
+ if(vHas(cur,r.e)&&vOn()){r.read=true;vPlay(cur,r.e,{t:.23})}
+}
 // 一場只留下拍得最多的部位。權重不同的結算傷勢仍照原樣計算。
 function banterMemory(memo){
  const zone=['high','left','right','low'].includes(memo.zone)?memo.zone:null;
@@ -1120,6 +1309,7 @@ function banterMemory(memo){
   pair:null,used:new Set(),due:{},last:-20,pose:null,next:0,opened:false,side:1};
 }
 function clearBanter(){
+ clearShow();
  const b=comeback.bits;
  b.pose=b.pair=null;b.rattle=null;b.due={};b.misses=0;b.next=T+1;
 }
@@ -1135,6 +1325,7 @@ function banterEvent(k,a){
 }
 // 戰況只讀原來的命中、揮空和閃避事件。連拍途中不插嘴。
 function banterHit(p){
+ showHit(p);
  const b=comeback.bits;
  b.pose=null;b.opened=true;b.side=p.zone==='left'?-1:p.zone==='right'?1:hF?.s||b.side;
  if(++b.counts[p.zone]===1&&p.zone===b.zone)b.due.same=T+3.6;
@@ -1184,6 +1375,13 @@ function banterCue(room){
   }
  }
 }
+function reactionAside(p,room){
+ if(p.flip!=null||p.secret||p.egg||S.nt||pendingAnswer()||S.st!=='talk'||S.bs||S.pk>0||S.king||S.sh||S.over||cut||frm)return;
+ const feed=feedLine(room-.33);
+ if(feed)return feed;
+ if(comeback.bits.pair||comeback.stage.boast||T-comeback.bits.last<3.5||T-p.at>1.1)return;
+ return tryLead(room-.16);
+}
 function banterReply(p,room){
  if(p.flip!=null||p.secret||p.egg||S.nt||pendingAnswer())return;
  return banterCue(room);
@@ -1194,6 +1392,7 @@ function banterLine(){
  const cue=banterCue(room);
  if(cue)return cue;
  if(b.pair||comeback.stage.boast||T-b.last<4||S.hp>=76)return;
+ const lead=feedLine(room)||tryLead(room);if(lead)return lead;
  if(!b.used.has('bait')&&rollLine()<.58){
   const e=freshAct(banter[cur]?.bait.filter(e=>stageFit(e,room)),actID);
   if(e)return e;
@@ -1213,11 +1412,13 @@ function whiffBanter(){
  return true;
 }
 function banterTick(b){
+ showTick();
  if(b.pair&&(T>b.pair.until||comeback.total-b.pair.at>9))b.pair=null;
  if(!b.opened&&b.zone&&S.t<1.2&&b.due.grudge==null)
   b.due.grudge=!lastShow('grudge')&&rollLine()<.77?T+1.4:0;
- if(b.pose&&(T-b.pose.t>b.pose.d||!canGesture()))b.pose=null;
- if(b.pose||T<b.next||!canGesture()||S.at<.72)return;
+ if(b.pose&&(T-b.pose.t>b.pose.d||!canGesture()||b.pose.kind==='outtake'&&liveFace()))b.pose=null;
+ if(b.pose||!canGesture())return;
+ if(playMishap(b)||T<b.next||S.at<.72)return;
  if(!b.opened){
   b.opened=true;
   if(b.zone&&S.t<1.3){startGesture(b,'guard');return}
@@ -1291,11 +1492,11 @@ function partingVoice(){
 function resetQuips(){
  const memo=quips[cur]&&typeof quips[cur]==='object'?quips[cur]:{};
  beatNo=(Date.now()^(performance.now()*1000)^(memo.total||0))>>>0;
- comeback={stage:stageMemory(memo),bits:banterMemory(memo),queue:null,lesson:false,answer:null,arcMask:0,denied:0,at:-9,prior:null,repeat:0,egg:memo.egg||0,tag:memo.tag||'',result:memo.result,
+ comeback={stage:stageMemory(memo),bits:banterMemory(memo),show:showMemory(memo),queue:null,lesson:false,answer:null,arcMask:0,denied:0,at:-9,prior:null,repeat:0,egg:memo.egg||0,tag:memo.tag||'',result:memo.result,
   eggDue:false,eggPlayed:false,classic:Array.isArray(memo.classic)?memo.classic:[],old:Array.isArray(memo.old)?memo.old:[],total:memo.total|0,dodges:0,spoken:0,recall:0,combo:0};
  quips[cur]=memo;
  if(!replyFetch)loadReplies();
- loadReactions();loadEncounters();loadTaunts();loadBanter();
+ loadReactions();loadEncounters();loadTaunts();loadBanter();loadHeckle();
 }
 function endQuips(w){
  if(!comeback)return;
@@ -1362,7 +1563,7 @@ function replyPick(p,sec){
   deck=eligible.slice(0,Math.ceil(eligible.length*.3)).filter(e=>q.old.length>=Math.min(L.length*.7,100)&&recent.get(e.id)<q.old.length-22);
   if(!deck.length)return classicReply(p,sec*speed);
  }
- const groups={};for(const e of deck)(groups[e.tag]??=[]).push(e);
+ const groups={};for(const e of spaceJokes(deck))(groups[e.tag]??=[]).push(e);
  let best,score=-1;
  for(const tag in groups){
   const w=can[tag]*(q.tag===tag?.34:1),rank=w/(-Math.log(.0001+.9998*rollLine()));
@@ -1432,6 +1633,7 @@ function replyHit(f,c,vi,multi){
  if(talk&&talk.c==='sl'&&talk.i&&!talk.cutt)slC=1;
  clearTimeout(thT);
  // 有效命中不截掉已經開口的回嘴。只排最後一掌，出招、轉場照常優先。
+ if(q.show.cue?.hit&&S.hp<88)return true;
  const speaking=vo&&vo===talk?.v&&battleLine(talk);
  // 大蚊子或變身即將接手，不在過場前再排回嘴。
  if(S.hp>=92)return !!(speaking||vo?.e.c==='cry');
@@ -1453,7 +1655,7 @@ function replyHit(f,c,vi,multi){
 }
 function replyTick(){
  if(!replyFetch&&performance.now()>=replyRetry)loadReplies();
- loadReactions();loadEncounters();loadTaunts();loadBanter();
+ loadReactions();loadEncounters();loadTaunts();loadBanter();loadHeckle();
  const q=comeback,p=q?.queue;
  if(q)banterTick(q.bits);
  if(q?.stage.boast&&(!p&&replyTime()>q.stage.boast.until||S.st!=='talk'||S.over))q.stage.boast=null;
@@ -1477,24 +1679,25 @@ function replyTick(){
  if(!vOn()){q.queue=null;return}
  // 連拍提前清空蚊子時，等回神再看能否講完整句。下一招仍按原時刻開始。
  if(S.st==='dizzy'&&pendingAnswer()?.[2]>budget)return;
- const e=banterReply(p,budget)||stageReply(p,budget)||encounterPick(p,budget)||replyPick(p,budget);
+ const e=banterReply(p,budget)||reactionAside(p,budget)||stageReply(p,budget)||encounterPick(p,budget)||replyPick(p,budget);
  if(e){
   q.queue=null;
   speak(e,.23,+(e.tag==='hard'),{c:'retort'});
   q.answer=null;
   if(talk?.v){
-   if(e.kind&&!e.tag)noteEncounter(e);else noteLine(e);
+   if(e.kind==='lead'||e.kind==='feed')q.spoken++;else if(e.kind&&!e.tag)noteEncounter(e);else noteLine(e);
    if(e.tag==='rare'||e.kind==='secret')rareCue(e);
   }
   return;
  }
  if(p.quiet&&now-p.due>.09){q.queue=null;cutUp(.21);return}
 }
-function battleLine(line){return line.e?.kind==='boast'||line.e?.kind==='flip'||line.e?.banter||['retort','diz','w','hurt'].includes(line.c)}
+function battleLine(line){return line.e?.kind==='boast'||line.e?.kind==='flip'||line.e?.banter||line.e?.kind==='lead'||line.e?.kind==='feed'||['retort','diz','w','hurt'].includes(line.c)}
 function carriesLine(){return talk&&!talk.cutt&&(talk.c==='s'&&talk.i||battleLine(talk)&&talk.a<talk.D)}
 // 笑點通常在最後一個泡泡。還沒聽到最後幾個字就被打斷的閒聊，隔幾句放回去一次。
 const chatRetry=new WeakSet();
 function returnLine(v){
+ if(comeback?.show.cue?.voice===v)comeback.show.cue=null;
  if(comeback?.bits.pair?.voice===v)comeback.bits.pair=null;
  if(!v.chatKey||chatRetry.has(v.e))return;
  const played=(A.currentTime-v.t0)*v.r,last=v.e.length>3?v.e[v.e.length-1]:0;
@@ -1960,6 +2163,7 @@ function armTrack(q,side){
 }
 let unpose=null;
 function restoreCast(){
+ restoreShow();
  if(FB?.habitProp)FB.habitProp.visible=false;
  if(FB?.trinket)FB.trinket.visible=false;
  if(!unpose)return;
@@ -1985,7 +2189,173 @@ function currentGesture(){
  const t=(T-p.t)/p.d,w=pul(0,.21,.76,1,t)*sm(.14,.45,S.at);
  if(w>.001)return {kind:p.kind,s:p.side,t,w};
 }
+// 出糗只借用空檔，下一個目標快落下就讓出整張臉。
+function playMishap(b){
+ const q=comeback.show,p=q.slip;
+ if(!p||T>p.until||liveFace()||S.at<.85)return false;
+ q.slip=null;q.plays++;
+ quips[cur].outtake=comeback.total;saveQuips();
+ startGesture(b,'outtake');
+ Object.assign(b.pose,{rare:p.rare,side:['boss','zz','sing','bus','top'].includes(cur)?1:-1,d:Math.min(1.56,S.at-.05)});
+ return true;
+}
+function showFace(X){
+ const peek=victor?.invite;
+ if(peek&&!calmFX.matches){
+  const t=T-peek.t,s=peek.side,w=pul(0,.3,2.05,2.46,t),a=w*(1-sm(.62,1.1,t));
+  prs(X,3,.18,.84,s,w);prs(X,10,.4,-.24,s,w);
+  prs(X,16,-.11,.3,s,w);to(X,{8:s*.12,9:.065},a);
+  X[2]+=s*.145*a;X[0]-=.17*(w-a);
+  return true;
+ }
+ const q=comeback?.show;
+ if(!q||mode!=='play'||pau||calmFX.matches||cut||S.over)return;
+ if(q.watched&&!ouch&&!hOn()&&S.st==='talk'&&!S.bs&&!S.nt&&!S.pk){
+  const o=MO.get(q.watched.id);
+  if(o){
+   const t=T-q.watched.at,a=pul(0,.16,.47,.77,t),b=pul(.5,.81,1.17,1.45,t);
+   const c=HC(),p=pj(o.position),s=p.x<c.x?-1:1;
+   to(X,{8:s*.135,9:p.y<c.y?.12:-.115},a);
+   to(X,{8:0,9:-.044},b);prs(X,3,.24,.75,s,b);prs(X,16,.29,-.02,s,b);
+   if(a+b>.01)return true;
+  }
+ }
+ const p=currentGesture();
+ if(p?.kind!=='outtake')return;
+ if(liveFace())return true;
+ const {t,w,s}=p,k=Math.sin(31*t),a=w*(1-sm(.44,.74,t)),b=w-a;
+ to(X,{8:s*.12,9:-.13,3:.08,4:.09,10:.39,11:.24,12:.16,13:.19},a);
+ switch(cur){
+  case 'boss':to(X,{9:.15,8:.068,7:.46},a);X[0]-=.21*a;ef({sw:a,gs:b});break;
+  case 'zz':to(X,{3:1,4:1},a*(1-sm(.24,.34,t)));X[0]+=a*(.28+.083*k);ef({dr:a});break;
+  case 'bus':to(X,{3:.74,4:.69,16:-.28,17:-.18},a);X[2]+=.15*a;ef({ck:a,sw:a});break;
+  case 'sing':to(X,{3:.97,4:1,7:.88,9:.15},a);X[0]-=.27*a;X[2]+=.13*k*a;ef({hr:a,wv:a});break;
+  case 'loud':X[1]+=.36*a*Math.sin(t*14);X[2]-=.2*a;ef({sp:b,sw:a});break;
+  case 'uncle':to(X,{8:-.14,9:.08},a);X[1]-=.26*a;ef({er:a,vn:b});break;
+  case 'aunt':to(X,{8:-.12,9:-.15},a);X[0]+=.24*a;ef({sw:a,hr:b});break;
+  case 'top':to(X,{8:.15,9:.13*Math.sin(t*8)},a);X[2]+=.21*a;ef({gl:b});break;
+ }
+ // 出糗後抬下巴、瞇一眼，裝作什麼都沒發生。
+ X[0]-=.2*b;X[2]-=s*.11*b;to(X,{8:.012*s,9:-.09,18:.12*s},b);
+ prs(X,3,.84,.18,s,b);prs(X,10,.47,-.21,s,b);prs(X,16,-.09,.32,s,b);return true;
+}
+function outtakeTarget(t){
+ const swipe=sm(.28,.56,t),k=Math.sin(32*t);
+ switch(cur){
+  case 'boss':return [1.66-.78*swipe,1.1+.2*k,1.14];
+  case 'zz':return [1.18+.31*k,-2.36+.11*Math.cos(32*t),1.89];
+  case 'bus':return [1.46+.53*swipe,-2.44+.2*k,1.9];
+  case 'sing':return [.87+1.39*swipe,-2.24+.28*k,1.84];
+  case 'loud':return [1.97-.32*k,-1.57,1.98];
+  case 'uncle':return [1.86-.92*swipe,-2.36,1.81+swipe*.7];
+  case 'aunt':return [1.62+.26*swipe,-1.76-.35*swipe,1.79];
+  case 'top':return [1.7-.65*swipe,-.58+.22*k,1.37];
+ }
+}
+function outtakeHand(o,s,t,w){
+ if(cur==='top'||cur==='boss')return;
+ if(cur!=='zz'){
+  habitHand(o,s,t,w);
+  if(cur==='sing')FB.habitProp.rotation.z+=.65*Math.sin(t*32);
+  if(cur==='aunt')FB.habitProp.rotation.y+=Math.PI*(1-sm(.19,.49,t));
+  return;
+ }
+ // 同事驚醒，立刻抓起一疊沒寫完的文件裝忙。
+ let paper=FB.paper;
+ if(!paper){
+  paper=FB.paper=build([[GB,'#7bbfd4',0,0,0,1.36,1.55,.12],[GB,'#fffaf1',0,0,.09,1.14,1.42,.06],
+   [GB,'#394763',0,.68,.15,.58,.22,.09],...[-.08,.15,.39].map(y=>[GB,'#7291a5',-.1,y,.14,.67,.065,.02]),
+   [GB,'#fdbb2e',.31,-.15,.22,.14,1.24,.14,0,0,-.55],[GB,'#da4f55',.62,.36,.22,.14,.19,.14,0,0,-.55]],O2);
+  bodyG.add(paper);
+ }
+ o.updateMatrix();o.lo.updateMatrix();
+ const b=BD[CH.k];
+ paper.visible=true;paper.position.set(0,-b.arm[2]-.58*b.hd,.12).applyMatrix4(o.lo.matrix).applyMatrix4(o.matrix);
+ paper.position.z+=.42;paper.rotation.z=.17*Math.sin(32*t);paper.scale.setScalar(w);
+}
+function restoreShow(){
+ if(!FB)return;
+ for(const o of [FB.paper,FB.monocle,FB.tuft])if(o)o.visible=false;
+ if(FB.clearLens){FB.clearLens.visible=true;FB.clearLens=null}
+}
+function mishapBody(p){
+ const {t,w}=p,rare=comeback.bits.pose.rare;
+ const arc=Math.sin(Math.PI*cl1((t-.09)/.58)),bounce=rare?.28*Math.sin(Math.PI*cl1((t-.67)/.23)):0;
+ if(cur==='uncle'){
+  unpose.push([bodyG,bodyG.rotation.clone()]);
+  bodyG.rotation.z-=.28*w;bodyG.rotation.x-=.2*w;
+ }else if(cur==='boss'){
+  let tuft=FB.tuft;
+  if(!tuft){
+   const locks=[-2,-1,0,1,2].map(i=>[gs,i%2?'#37232c':'#1d1418',.21*i,.06*i,.055*i,.58,.15,.48,0,.28,-.16+.1*i]);
+   tuft=FB.tuft=build(locks,O2);head.add(tuft);
+  }
+  tuft.visible=true;tuft.scale.setScalar(.9*w);
+  tuft.position.set(.19+.52*arc,1.54+.59*(arc+bounce),.45+.29*arc);
+  tuft.rotation.set(.25,.17,.23-.94*arc);
+  for(const lock of hairS)for(const {m} of lock.segs)m.position.y+=.34*arc;
+ }else if(cur==='top'){
+  let lens=FB.monocle;
+  if(!lens){
+   lens=FB.monocle=build([[GT,'#ffcc48',0,0,0,.356,.356,.32],[gs,'#c53351',0,0,0,.33,.33,.026],
+    [GB,'#ffefe6',-.12,.09,.04,.06,.29,.025,0,0,-.56],[GB,'#fff',0,.14,.04,.037,.14,.025,0,0,-.56]],O2);head.add(lens);
+  }
+  const rim=CH.k==='top'&&glO.on===1&&glG.visible;
+  if(rim&&glG.children[2]?.visible){FB.clearLens=glG.children[2];FB.clearLens.visible=false}
+  lens.visible=true;lens.scale.setScalar(w);
+  if(rim)lens.position.copy(glG.position);else lens.position.set(0,.02,1.67);
+  lens.position.add(V(.42+1.27*arc,.69*(arc+bounce)-.6*sm(.43,.62,t)*arc,.1+.75*arc));
+  lens.rotation.set(.18,arc*5,arc*3.4);
+ }
+}
+// 濾鏡跟丟臉、群組收到照片，偶爾還會多出第二次失手的亮光。
+function showInk(m){
+ const p=currentGesture();
+ if(p?.kind!=='outtake'||liveFace())return;
+ const {x,y,r}=HC(),{t,w,s}=p,rare=comeback.bits.pose.rare;
+ g.save();g.translate(x,y);g.scale(r,r);g.globalAlpha=w;
+ g.lineCap='round';g.lineJoin='round';
+ const glint=(x,y,k)=>{
+  g.save();g.translate(x,y);g.scale(k,k);g.beginPath();
+  for(let i=0;i<8;i++){const a=i*Math.PI/4,r=i%2?.28:1;g.lineTo(r*Math.cos(a),r*Math.sin(a))}
+  g.closePath();g.fillStyle='#fff59d';g.fill();g.strokeStyle='#c35422';g.lineWidth=.073;g.stroke();g.restore();
+ };
+ if(cur==='loud'){
+  g.save();g.translate(.36*Math.sin(12*t),-.19*Math.cos(10*t));g.rotate(.18*Math.cos(14*t));
+  for(const s of [-1,1]){
+   g.fillStyle='#ff609899';g.beginPath();g.ellipse(.48*s,.22,.16,.079,.17*s,0,Math.PI*2);g.fill();
+   glint(.6*s,-.37,.113);
+   for(const j of [-1,1]){
+    g.beginPath();g.moveTo(s*.54,j*.62);g.lineTo(s*.71,j*.62);g.lineTo(s*.71,j*.45);
+    g.strokeStyle='#c42b69';g.lineWidth=.052;g.stroke();g.strokeStyle='#ffd4fb';g.lineWidth=.025;g.stroke();
+   }
+  }
+  g.restore();
+ }else if(cur==='aunt'){
+  const a=sm(.35,.69,t);
+  glint(-.84,.44,.26*pul(.23,.36,.39,.52,t));
+  for(let i=0;i<3;i++){
+   const k=sm(.34+i*.10,.44+i*.10,t);if(!k)continue;
+   g.save();g.translate(-.85+.09*(i%2),.63-.26*i-.45*a);g.scale(k,k);
+   g.fillStyle=i===1?'#ffad3a':'#21bf83';g.strokeStyle='#fff';g.lineWidth=.021;
+   g.beginPath();g.roundRect(-.22,-.093,.44,.19,.05);g.fill();g.stroke();
+   g.fillStyle='#fff';
+   for(let j=-1;j<=1;j++){g.beginPath();g.arc(.091*j,0,.027,0,Math.PI*2);g.fill()}
+   g.restore();
+  }
+ }else if(cur==='sing'){
+  for(let i=0;i<2;i++){
+   g.beginPath();g.moveTo(.73+i*.21,.58);g.lineTo(.98+i*.21,.27);g.lineTo(.76+i*.21,.27);g.lineTo(.91+i*.21,.01);
+   g.strokeStyle='#7b2482';g.lineWidth=.084;g.stroke();g.strokeStyle='#ffdf35';g.lineWidth=.039;g.stroke();
+  }
+ }
+ if(rare){
+  for(let i=0;i<3;i++)glint(-s*(.72+i*.18),-.63+.21*(i%2),.135*(1+.5*Math.cos(35*t+i)));
+ }
+ g.restore();
+}
 function banterFace(X){
+ if(showFace(X))return;
  const b=comeback?.bits;
  if(b?.rattle!=null&&T-b.rattle<.52&&mode==='play'&&!calmFX.matches&&!cut&&!S.over&&S.st==='talk'&&!S.king){
   const w=pul(.07,.22,.32,.52,T-b.rattle);
@@ -2052,6 +2422,7 @@ function habitHand(o,s,t,w){
  item.rotation.set(-.14,-.18*s,s*(.16+.073*Math.sin(13*t)+(cur==='sing'?.31:0)));
 }
 function gestureTarget(kind,t){
+ if(kind==='outtake')return outtakeTarget(t);
  const tap=Math.sin(19*t),back=sm(.49,.73,t);
  if(kind==='clap')return [1.24+.43*Math.cos(t*19),-2.51,1.92];
  if(kind==='guard')return comeback.bits.zone==='high'?[1.49,-.06,1.17]:
@@ -2075,6 +2446,7 @@ function banterBody(){
  const {kind,s,t,w}=p,open=liveFace(),b=BD[CH.k];
  if(kind==='roll')return true;
  unpose=[];
+ if(kind==='outtake'){if(open)return true;mishapBody(p)}
  for(const o of FB.A){
   if(!o.visible||kind!=='clap'&&o.s!==s)continue;
   const [x,y,z]=gestureTarget(kind,t),safe=open&&y>-2.24;
@@ -2084,6 +2456,7 @@ function banterBody(){
   o.quaternion.slerp(new T3.Quaternion().setFromEuler(new T3.Euler(a[0],0,a[1])),w);
   o.lo.quaternion.slerp(new T3.Quaternion().setFromEuler(new T3.Euler(a[2],0,a[3])),w);
   if(kind==='habit'&&!open)habitHand(o,s,t,w);
+  if(kind==='outtake'&&!open)outtakeHand(o,s,t,w);
  }
  if(!open&&kind==='habit'&&cur==='uncle'){
   unpose.push([bodyG,bodyG.rotation.clone()]);
@@ -2129,6 +2502,7 @@ function castBody(){
  if(!open&&q.show&&!q.egg&&!calmFX.matches)showBody(q);
 }
 function castInk(m){
+ showInk(m);
  const q=recovery;if(!q||mode!=='play'||S.king||frm||S.over||cut||S.pk>0||S.bs&&S.bs!=='wk'&&S.bs!=='stop'||!['talk','dizzy'].includes(S.st)||qOn())return;
  const accent=castAccent[q.k],c=HC(),s=q.s,t=T-q.t;
  g.save();g.lineJoin='round';g.lineCap='round';
@@ -2200,10 +2574,15 @@ function flourish(q,o,open){
 }
 
 const say_=(c,k=cur)=>{const a=VX[k][c]||VX[k].thx,id=k+c;if(a.length<2)return a[0];let b=BGV[id];if(!Array.isArray(b)||!b.length||b.some(i=>!a[i])||!b.some(i=>okW(a[i]))){b=a.map((_,i)=>i).sort(()=>rnd()-.5);if(b[b.length-1]===BGV[id+'_'])b.unshift(b.pop());BGV[id]=b}// 聲音還沒到的先跳過；到了的都講過，就從到了的裡面再挑一句
- let j=b.length-1;while(j>=0&&(VB[k]&&!vHas(k,a[b[j]])||!okW(a[b[j]])))j--;const h=j<0?a.map((_,i)=>i).filter(i=>vHas(k,a[i])&&okW(a[i])):0,h2=h&&h.length>1?h.filter(i=>i!==BGV[id+'_']):h,i=BGV[id+'_']=j>=0?b.splice(j,1)[0]:h2.length?pick(h2):b.pop();try{localStorage.setItem('bm_say',JSON.stringify({v:VV,b:BGV}))}catch{}return a[i]};
+ let j=b.length-1;
+ if(mode==='play'&&k===cur&&['say','s2','sw','thx','np'].includes(c)){
+  let at=j;while(at>=0&&(!vHas(k,a[b[at]])||!okW(a[b[at]])||sameJoke(a[b[at]])))at--;
+  if(at>=0)j=at;
+ }
+ while(j>=0&&(VB[k]&&!vHas(k,a[b[j]])||!okW(a[b[j]])))j--;const h=j<0?a.map((_,i)=>i).filter(i=>vHas(k,a[i])&&okW(a[i])):0,h2=h&&h.length>1?h.filter(i=>i!==BGV[id+'_']):h,i=BGV[id+'_']=j>=0?b.splice(j,1)[0]:h2.length?pick(h2):b.pop();try{localStorage.setItem('bm_say',JSON.stringify({v:VV,b:BGV}))}catch{}return a[i]};
 const pick=a=>a[Math.random()*a.length|0];
 // 講一句：h＝講完泡泡再留幾秒、hotv＝很兇（泡泡會抖）
-const speak=(e,h=.3,hotv=0,o={})=>{if(pau)return;if(comeback&&e.kind!=='boast')comeback.stage.boast=null;if(comeback&&e.kind==='flip')comeback.bits.pair=null;const S_=e[0].split('|').map(s=>s.replace(/[，。]$/,'')),r=o.r||1;talk={e,r,S:S_,P:[0,...e.slice(3)].map(x=>x/r),D:e[2]/r,t:S_[0],i:0,a:0,n:0,h,hot:hotv,c:o.c,v:vPlay(cur,e,o)};if(talk.v&&e.banter)noteBanter(e,talk.v);if(talk.v&&talk.v.r!==r){talk.r=talk.v.r;talk.P=[0,...e.slice(3)].map(x=>x/talk.r);talk.D=e[2]/talk.r}if(o.c==='s'&&talk.v){
+const speak=(e,h=.3,hotv=0,o={})=>{if(pau)return;if(comeback&&e.kind!=='boast')comeback.stage.boast=null;if(comeback&&e.kind==='flip')comeback.bits.pair=null;const S_=e[0].split('|').map(s=>s.replace(/[，。]$/,'')),r=o.r||1;talk={e,r,S:S_,P:[0,...e.slice(3)].map(x=>x/r),D:e[2]/r,t:S_[0],i:0,a:0,n:0,h,hot:hotv,c:o.c,v:vPlay(cur,e,o)};if(talk.v&&e.banter)noteBanter(e,talk.v);if(talk.v&&comeback)noteShow(e,talk.v,o.c);if(talk.v&&talk.v.r!==r){talk.r=talk.v.r;talk.P=[0,...e.slice(3)].map(x=>x/talk.r);talk.D=e[2]/talk.r}if(o.c==='s'&&talk.v){
  const cat=['say','s2','sw'].find(key=>VX[cur][key]?.includes(e));
  if(cat){talk.v.chatKey=cur+cat;talk.v.chatList=VX[cur][cat]}
 }};
@@ -2241,7 +2620,7 @@ const mut=c=>{if(!VX[cur].mm||!vRdy()||!vOn()||vo)return 0;c=c||(q=>q<.64?'mm':q
  // 說溜嘴（中段、後段各一次）：先吹牛，小聲講出真話，發現講太多再嘴硬蓋過去。這時候他忙著心虛，不會出手
  slip=()=>{slN=S.ph;const e=say_('sl'),d=e[2]+.6;S.at=Math.max(S.at,d);S.sn=Math.max(S.sn,d);S.pn=Math.max(S.pn,d);if(!S.bs)S.bT=Math.max(S.bT,d);mmL=1;speak(e,.35,0,{c:'sl'});talkT=rr(.4,.8)},
  // 輪到他開口：講一句有泡泡的台詞，還是碎念一段（剛碎念過就多半講台詞）
- chat=()=>{if(mode==='play'&&S.ph&&slN<S.ph&&!S.pk&&VX[cur].sl&&(!VB[cur]||VX[cur].sl.some(e=>vHas(cur,e)))){slip();return}const c=mmC,taunt=!c&&(banterLine()||boastLine()),d=taunt?0:c||rnd()<(mmL?.28:.62)?mut(c):0;mmC='';mmL=d?1:0;if(d)talkT=rr(.15,.4);else{speak(taunt||say_(mode==='play'&&dst>1&&rnd()<.2?'sw':CH.k==='top2'?'s2':'say'),.3,0,{c:'s'});talkT=rr(.25,.7)}};
+ chat=()=>{if(mode==='play'&&comeback?.show.cue)return;if(mode==='play'&&S.ph&&slN<S.ph&&!S.pk&&VX[cur].sl&&(!VB[cur]||VX[cur].sl.some(e=>vHas(cur,e)))){slip();return}const c=mmC,taunt=!c&&(banterLine()||boastLine()),d=taunt?0:c||rnd()<(mmL?.28:.62)?mut(c):0;mmC='';mmL=d?1:0;if(d)talkT=rr(.15,.4);else{speak(taunt||say_(mode==='play'&&dst>1&&rnd()<.2?'sw':CH.k==='top2'?'s2':'say'),.3,0,{c:'s'});talkT=rr(.25,.7)}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){roomOff();storyStop();previewOff();vStop()}else if(A&&!vOn())try{A.resume()}catch{}});
 // iPhone 要等手指放開才准出聲
 for(const t of['touchend','pointerup','click'])addEventListener(t,()=>{if(!vOn())au()},true);
@@ -4950,16 +5329,16 @@ const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ',bitN=(o,v,n)=>{for(let i=n-1;i>=0;i
 // ——— 沒網路也能玩：載過的都留著，按一下可以把全部的聲音都存起來（sw.js 負責在沒網路的時候拿出來用） ———
 const SWOK='serviceWorker'in navigator&&'caches'in window&&/github\.io$|^localhost$/.test(location.hostname),CN='bm',LIB=[...document.scripts].map(s=>s.src).filter(Boolean);let bip=null,offN=0,offP=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;if(!$('s').hidden&&stM==='t')stOn('t')});
-const vAll=()=>[...HDI,'fam','npc'].flatMap(k=>Array.from({length:VX.N[k]},(_,i)=>`v/${VV}/${k}${i}.mp3`)).concat(`v/${VV}/cast.webp`,replyURL,reactionURL,encounterURL,tauntURL,banterURL,HDI.map(roomURL)),
+const vAll=()=>[...HDI,'fam','npc'].flatMap(k=>Array.from({length:VX.N[k]},(_,i)=>`v/${VV}/${k}${i}.mp3`)).concat(`v/${VV}/cast.webp`,replyURL,reactionURL,encounterURL,tauntURL,banterURL,heckleURL,HDI.map(roomURL)),
  cput=async(c,u)=>{u=new URL(u,location.href).href;if(await c.match(u))return 1;const r=await fetch(u,{mode:'cors',credentials:'omit'});if(!r.ok)throw 0;await c.put(u,r);return 1},
  offSeed=async()=>{const c=await caches.open(CN);for(const q of await c.keys())if(/\/v\/\d+\//.test(q.url)&&!q.url.includes(`/v/${VV}/`))c.delete(q);const L=['./',...LIB,...[...document.querySelectorAll('link[rel=stylesheet]')].map(l=>l.href),...performance.getEntriesByType('resource').map(r=>r.name).filter(n=>/fonts\.gstatic\.com|\/v\/\d+\//.test(n))];for(const u of new Set(L))await cput(c,u).catch(()=>{});offChk()},
  offChk=async()=>{const c=await caches.open(CN);let n=0;const L=vAll();for(const u of L)if(await c.match(new URL(u,location.href).href))n++;offN=n/L.length;return offN},
  // 字型是一小包一小包的，要先把遊戲裡用到的字全部要一次
- fontAll=async()=>{await Promise.all([loadReplies(),loadReactions(),loadEncounters(),loadTaunts(),loadBanter()]);const t=[...new Set((document.documentElement.outerHTML+JSON.stringify(replyBook)+JSON.stringify(reactions)+JSON.stringify(encounters)+JSON.stringify(taunts)+JSON.stringify(banter)).match(/[^\x00-\x7f]/g)||[])].join('');for(let i=0;i<t.length;i+=60)await Promise.all(['900 20px "Noto Sans TC"','400 20px "WDXL Lubrifont TC"'].map(f=>document.fonts.load(f,t.slice(i,i+60)).catch(()=>{})));},
+ fontAll=async()=>{await Promise.all([loadReplies(),loadReactions(),loadEncounters(),loadTaunts(),loadBanter(),loadHeckle()]);const t=[...new Set((document.documentElement.outerHTML+JSON.stringify(replyBook)+JSON.stringify(reactions)+JSON.stringify(encounters)+JSON.stringify(taunts)+JSON.stringify(banter)+JSON.stringify(heckle)).match(/[^\x00-\x7f]/g)||[])].join('');for(let i=0;i<t.length;i+=60)await Promise.all(['900 20px "Noto Sans TC"','400 20px "WDXL Lubrifont TC"'].map(f=>document.fonts.load(f,t.slice(i,i+60)).catch(()=>{})));},
  offAll=f=>offP||(offP=(async()=>{try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();const c=await caches.open(CN),L=vAll();let n=0;await fontAll();for(const u of L){let ok=0;for(let j=0;j<3&&!ok;j++)ok=await cput(c,u).catch(()=>0);if(!ok)throw 0;offN=++n/L.length;f&&f(offN)}await offSeed();return 1}catch{return 0}finally{offP=null}})());
 if(SWOK){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(offSeed,4000)).catch(()=>{})}
 // ——— 面板：t 設定（選單）、p 暫停（打到一半） ———
-const offTx=()=>offN>=1?'全部都存好了，沒訊號也可以玩。':offP?`正在存，${Math.round(offN*100)}%`:'玩過的已經自動存起來。想連沒玩過的一起存，按下面這顆，大約 53 MB。',
+const offTx=()=>offN>=1?'全部都存好了，沒訊號也可以玩。':offP?`正在存，${Math.round(offN*100)}%`:'玩過的已經自動存起來。想連沒玩過的一起存，按下面這顆，大約 54 MB。',
  stOn=m=>{if(m==='t'){vStop(.009);talk=null}stM=m;const c=codeOut();$('s').innerHTML=`<div class="sp">${m==='p'?'<h2>暫停</h2>':'<h2>設定</h2><button type="button" class="tg x" data-a="ok">關掉</button>'}${m==='p'?`<p>${cdOf(CH.k).n}在旁邊等你。</p>`:''}<div class="c1">${volH()}</div><div class="c2">${m==='p'?'<div class="bt"><button type="button" class="rd" data-a="ok">繼續打</button><button type="button" data-a="re">這場重打</button><button type="button" data-a="home">回主選單</button></div>':`<h3>換手機</h3><p>抄下這組代碼，在新手機貼上，打贏過誰就接回來。照片帶不走。</p><div class="cc bt"><output>${c}</output><button type="button" data-a="cp">複製</button></div><div class="cc bt"><input type="text" placeholder="貼上舊的代碼" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" aria-label="舊的代碼"><button type="button" data-a="in">接回來</button></div><small id="cm" role="status"></small>${SWOK?`<h3>沒網路也能玩</h3><p id="of">${offTx()}</p><div class="br" id="ob" style="--v:${offN}"${offN>=1||!offP?' hidden':''}><i></i></div><div class="bt">${offN<1?'<button type="button" data-a="off">全部存起來</button>':''}${bip?'<button type="button" data-a="app">放到手機桌面</button>':''}</div>${bip?'':'<p>想從桌面直接打開：用瀏覽器的分享或選單，選「加入主畫面」。</p>'}`:''}`}</div></div>`;$('s').hidden=false;$('s').scrollTop=0},
  stOff=()=>{previewOff();$('s').hidden=true;$('s').innerHTML='';if(pau===1){pau=2;pauT=1.35;pauN=0}};let pauN=0;
 $('gr').onclick=()=>{au();stOn('t');if(SWOK)offChk().then(()=>{if(stM==='t'&&$('of')){$('of').textContent=offTx();if(offN>=1){const b=$('s').querySelector('[data-a=off]');b&&b.remove()}}})};
@@ -5049,6 +5428,7 @@ function hitLetter(q,m){
  g.restore();
 }
 function resultCard(w,n,sb,nx,mg){
+ const review=reviewMarkup();
  const cd=cdOf(CH.k),end=$('e'),accent=castAccent[CH.k],info=YZ[cur];
  const tag={zz:'午休打卡單',bus:'到站證明',sing:'演唱會票根',boss:'人事通知單',loud:'直播回顧',uncle:'早餐取餐單',aunt:'新年賀卡',top:'董事會紀錄'}[cur];
  const head=`<header><b>${crest(cur)}${tag}</b><strong>${w?'第 '+rec[cur]+' 次打趴':'這回輸給'+cd.n}</strong></header>`;
@@ -5061,9 +5441,9 @@ function resultCard(w,n,sb,nx,mg){
  const win=`<div class="lead"><div>${who}<h2${CH.win[0].length>5?' class="l"':''}>${CH.win[0]}</h2><div class="move">${CH.mv[4]}</div>${!photo&&sb?`<p class="quip">${sb[0]}</p>`:''}</div>${pic}</div>
   <dl class="plot"><dt>前因</dt><dd>${info[0]}</dd><dt>後果</dt><dd>${info[1]}</dd></dl>
   <ul>${stats.map(([name,num,unit])=>`<li><span>${name}</span><b>${num} <i>${unit}</i></b></li>`).join('')}</ul>
-  <div class="totals">這場打出 ${n.hf||0} 次表情　・　累計 ${count} 次</div>
+  ${review}<div class="totals">這場打出 ${n.hf||0} 次表情　・　累計 ${count} 次</div>
   <div class="buttons">${next}<div class="two"><button class="s">再打一次</button>${home}</div></div>`;
- end.innerHTML=`<section tabindex="-1" style="--accent:${accent}" class="${w?'won':'lost'}">${head}${w?win:`${who}<h2>${CH.lose[0]}</h2><p class="quip">${sb?sb[0]:pick(CH.lose[1])}</p>${tip()}<div class="buttons"><button>不服，再來</button>${home}</div>`}</section>`;
+ end.innerHTML=`<section tabindex="-1" style="--accent:${accent}" class="${w?'won':'lost'}">${head}${w?win:`${who}<h2>${CH.lose[0]}</h2><p class="quip">${sb?sb[0]:pick(CH.lose[1])}</p>${review}${tip()}<div class="buttons"><button>不服，再來</button>${home}</div>`}</section>`;
 }
 // 用印金的紙花和小煙火框住全家福，慢慢停住，不連續閃白。
 // 餐桌遮住後排小圖的下緣，熱騰騰的魚和被打腫的玩家一起入鏡。
@@ -5148,6 +5528,72 @@ const guardLines={
  sing:[[58,59,60,62,135],[25,27,29,30,32,140],[4,7,93,94,103,138]],
  top:[[28,60,61,63,146],[24,25,29,31,33,141],[92,95,98,105,178,199]],
 };
+// 接掌後，停手才偷看和勾手。只用結算狀態，連揮的判定與回嘴仍由原流程處理。
+function hideDare(){
+ if(FB?.beckon)FB.beckon.visible=false;
+ if(victor)victor.invite=null;
+}
+function dareTick(){
+ if(!victor||!FB||document.hidden||parry||ptr)return hideDare();
+ const busy=vo&&!vo.mm||talk&&talk.a<talk.D+.22;
+ if(!guard){
+  const r=comeback?.show.review;
+  if(r&&!r.w&&!r.read&&!victor.parting&&!busy&&T-victor.t>1.62&&vHas(cur,r.e)&&vOn()){
+   r.read=true;speak(r.e,.2,0,{c:'parting'});mmT=1.15;
+  }
+  return;
+ }
+ if(!victor.invite){
+  if(guard.pending||guard.dared||T-guard.at<2.1||busy||T<victor.dareNext)return;
+  guard.dared=true;victor.dareNext=T+5;
+  victor.invite={t:T,side:guard.side};
+ }
+ const v=victor.invite,t=T-v.t;
+ if(t>2.46)return hideDare();
+ if(t>.89&&!v.spoke&&!busy){
+  v.spoke=true;
+  const key=cur+'Dare',lines=heckle[cur]?.dare.filter(e=>vHas(cur,e));
+  const e=lines?.find(e=>e.take!==BGV[key])||lines?.[0];
+  if(e&&vOn()){
+   BGV[key]=e.take;
+   try{localStorage.setItem('bm_say',JSON.stringify({v:VV,b:BGV}))}catch{}
+   speak(e,.2,0,{c:'dare'});mmT=1.15;
+  }
+ }
+ if(calmFX.matches){if(FB.beckon)FB.beckon.visible=false;return}
+ beckon(v.side,t);
+}
+function beckon(s,t){
+ let hand=FB.beckon;
+ if(!hand){
+  const c=CH.h,trim=CH.lash?'#2fae7a':cur==='boss'?'#fff8ea':'#ffd466';
+  hand=FB.beckon=new T3.Group();bodyG.add(hand);hand.fingers=[];
+  hand.add(build([[gs,c,0,-.015,0,.54,.56,.22],[GB,c,0,-.05,0,.8,.65,.31],
+   [gs,c,-.54,.06,.07,.17,.43,.16,0,0,.7],[gs,c,-.77,.34,.07,.15],
+   [gy,c,0,-.62,0,.33,.69,.27],[gy,trim,0,-.82,0,.42,.27,.39],
+   [gy,CH.sl,0,-3.16,0,.52,4.43,.48]],O2));
+  for(let i=0;i<4;i++){
+   const len=[.44,.48,.425,.34][i];
+   const joint=()=>build([[gy,c,0,len*.5,0,.119,len,.119],[gs,c,0,len,0,.123]],O2);
+   const f=joint(),tip=joint();
+   f.position.set((i-1.5)*.255,.29,0);tip.position.y=len;
+   f.add(tip);hand.add(f);hand.fingers.push({f,tip});
+  }
+ }
+ const rise=sm(0,.32,t),turn=sm(.59,1.04,t),back=sm(2,2.46,t);
+ const curl=pul(1,1.22,1.31,1.52,t)+pul(1.53,1.73,1.82,2,t);
+ for(const [i,{f,tip}] of hand.fingers.entries()){
+  f.rotation.z=(1.5-i)*(.19-.17*turn);
+  f.rotation.x=i===0?.96*curl:1.6*turn;
+  tip.rotation.x=i===0?1.3*curl:1.37*turn;
+ }
+ const c=cam.worldToLocal(head.getWorldPosition(V())),r=CH.hr,k=1+1.53*r/c.z;
+ const x=s*(.33+.41*turn),y=-.24-1.69*(1-rise+back)-.2*turn+.057*curl;
+ const pos=cam.localToWorld(c.clone().add(V(x*r,y*r,0)).multiplyScalar(k));
+ hand.position.copy(bodyG.worldToLocal(pos));hand.scale.setScalar(.56*r*k);
+ hand.scale.x*=s;basis(hand,V(.09*s,1,.08),V(s*.15,.05,1));
+ hand.visible=true;
+}
 function guardLine(kind){
  const book=replyBook[cur],ids=guardLines[cur]?.[kind];
  if(!book||!ids)return say_('none');
@@ -5172,6 +5618,7 @@ function guardTalk(){
 }
 function catchPalm(dx,dy,x,y){
  if(parry&&T-parry.at<.13)return;
+ hideDare();
  const c=HC(),side=Math.abs(dx)>Math.abs(dy)*.48?(dx>0?-1:1):x<c.x?-1:1;
  // 飯碗剛碎就出手，也得看得見這一掌。
  hurtA=Math.min(hurtA,.14);flash=Math.min(flash,.12);
@@ -5187,12 +5634,14 @@ function catchPalm(dx,dy,x,y){
  ns(.29,.095,1250,.8);
 }
 function lowerPalms(){
+ hideDare();
  guard=null;parry=null;handT=0;ptr=null;my.visible=false;
  his.visible=false;his.position.set(0,-7,1.5);his.quaternion.identity();his.scale.setScalar(1.35);
 }
 function catchHands(){
  for(const o of [my,his,his2,phG,prop,prop2])if(o)o.visible=false;
  partingVoice();guardTalk();
+ dareTick();
  const q=parry;
  if(!q){
   if(ptr&&!ptr.done){
@@ -5249,7 +5698,7 @@ function catchHands(){
  q.point=pj(cam.localToWorld(c.clone().add(V(s*r*(.71+move),r*(y+.11),0))));
 }
 function catchInk(){
- const caption=talk?.c==='parry'||talk?.c==='last';
+ const caption=talk?.c==='parry'||talk?.c==='last'||talk?.c==='dare';
  if(!parry&&!caption)return;
  const q=parry,t=q?T-q.at:1,c=HC();
  if(q?.point&&t>=.085&&t<.36&&!calmFX.matches){
@@ -5289,9 +5738,9 @@ function tauntCam(p,l){
 const fin=()=>{shown=true;mmN=7;mmT=parry?1.15:.5;const w=S.over==='win',sb=(w&&performanceWin())||stageResult()||(w&&photo&&VX[cur].sob?say_('sob'):null);
  if(w&&sb){
   const round=comeback;
-  setTimeout(()=>shown&&round===comeback&&mode==='fin'&&!document.hidden&&!$('e').classList.contains('dinner')&&vPlay(cur,sb),450);
+  setTimeout(()=>shown&&round===comeback&&mode==='fin'&&!document.hidden&&!$('e').classList.contains('dinner')&&playEnd(sb),450);
  }
- const n=S.n;endQuips(w);
+ const n=S.n;prepareReview(w);endQuips(w);
  if(!w){
   comeback.queue=null;
   victor={parting:sb,k:CH.k,s:recovery?.s||1,f:.6,u:1,v:1,headID:0,armID:8,mood:'taunt',t:T};

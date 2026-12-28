@@ -48,7 +48,17 @@ def check_loss(page, actor, wide):
         return pixels.some((n,i)=>i%4===3 && n>220)
     }""", timeout=12000)
     assert before == page.evaluate(score), actor
-    print(actor, page.evaluate("__t.talk?.e[0]"), flush=True)
+    first = page.evaluate("__t.talk?.e[0]")
+    # 第二掌會接本人錄好的情境回嘴。連揮時不能截斷第一句，更不能改寫戰績。
+    page.wait_for_function("__t.VB[__t.cur]?.filter(Boolean).length === 9")
+    page.touchscreen.tap(x - r * .26, y)
+    page.wait_for_function("""() => {
+        const t=__t, v=t.vo
+        return t.talk?.c==='parry' && v && v===t.talk.v && v.e?.c==='reply'
+            && v.e.k===t.cur && v.s.buffer===t.VB[t.cur][Math.floor(v.e[1]/1000)]
+    }""", timeout=12000)
+    assert before == page.evaluate(score), actor
+    print(actor, first, page.evaluate("__t.talk.e[0]"), flush=True)
     card.locator("[data-t]" if wide else "button:first-child").tap()
     assert page.evaluate("document.getElementById('e').hidden && __t.talk?.c!=='parry'"), actor
     assert page.evaluate("__t.mode==='title'" if wide else

@@ -163,7 +163,7 @@ again();speak(show.lead[0],.2,0,{c:'s'});vStop();verify(!comeback.show.cue,'canc
 again();speak(show.lead[1],.2,0,{c:'s'});S.st='wind';showTick();verify(!comeback.show.cue,'attack priority');
 again();
 comeback.show.recent=[jokeMask(['加班'])];
-const topics=spaceJokes([['明天要打卡'],['換成獎金']]);
+const topics=spacePhrases([['明天要打卡'],['換成獎金']]);
 verify(topics.length===1&&topics[0][0]==='換成獎金','joke spacing');
 const fed=__t.spawn('n',{sp:2,x:{st:'suck',fat:.6,free:true}});
 showTick();verify(!comeback.show.watched,'reward');
@@ -374,6 +374,84 @@ hit('low');S.over='win';mode='fin';photo='';fin();
 verify(lines.low.some(e=>e[0]===$('e').querySelector('.quip')?.textContent),'win');
 again();
 verify(quips[cur].acts.length<=4,'history');
+// 只在測試頁注入的檢查，正式版不對外暴露渲染、語音或選句函式。
+{
+ again();
+ const pair={
+  boss:['準時下班','誰讓牠打卡'],zz:['起床','鬧鐘'],bus:['全票','刷卡'],sing:['飆音','走音'],
+  loud:['角度','搶鏡頭'],uncle:['里長','投票'],aunt:['牽手','相親'],top:['負債','利息']
+ }[cur];
+ const memo=quips[cur],prev=memo.phrases;
+ memo.phrases=[null,{},pair[0]];
+ const remembered=showMemory(memo);
+ memo.phrases=prev;
+ verify(remembered.phrases.length===1,'valid history');
+ const saved=comeback.show;
+ comeback.show=remembered;remembered.recent=[];
+ const alone=[[pair[1]]],mix=spacePhrases([...alone,['左邊']]);
+ verify(mix.length===1&&mix[0][0]==='左邊'&&spacePhrases(alone)===alone,'personal topics');
+ comeback.show=saved;
+ for(const c of ['hurt','diz','w','s','retort','diz','hurt','s','diz']){
+  const e=VX[cur].hurt[0];speak(e,.18,0,{c});
+  verify(vo===talk.v&&vo.e===e,'original voice');
+ }
+ verify(comeback.show.phrases.length===8&&memo.phrases.length===8,'eight recent lines');
+ const levels=JSON.stringify(VOL);
+ const hitGain=detailBus('hit'),bugGain=detailBus('buzz');
+ verify(sB()===bus('s')&&hitGain!==sB()&&bugGain!==sB(),'warning route');
+ playImpact(()=>verify(sB()===hitGain,'hit route'));
+ const before=detailGains.hit.level;
+ verify(before<1&&detailGains.buzz.level<1&&sB()===bus('s'),'speak over impact');
+ S.combo=3;balanceEffects();
+ verify(detailGains.hit.level<before,'combo');
+ S.st='wind';balanceEffects();
+ verify(detailGains.buzz.level===1,'warning buzz');
+ S.st='talk';S.combo=0;VOL.v=0;volSet();
+ verify(detailGains.hit.level===1&&detailGains.buzz.level===1,'voice off');
+ Object.assign(VOL,JSON.parse(levels));volSet();
+ speak(quiet,.2,0,{c:'s'});
+ verify(detailGains.hit.level<before&&vo.s.buffer===pack16,'aside');
+ const old=vo;
+ speak(VX[cur].hurt[0],.2,0,{c:'hurt'});
+ old.s.onended();verify(vo&&detailGains.hit.level===before,'stale end');
+ vo.s.onended();
+ verify(!vo&&detailGains.hit.level===1&&JSON.stringify(VOL)===levels,'natural end');
+ speak(quiet,.2,0,{c:'s'});vStop();
+ verify(detailGains.buzz.level===1,'stop');
+ again();
+ entS=S;entT=4;talkT=30;for(let i=0;i<12;i++)tick(.03);
+ const on=__t.spawn('n',{sp:2,x:{st:'full',fat:1,free:1,bounty:true,prizeWave:true}});
+ S.st='dizzy';S.tm=1.6;
+ mosUp(0);cam.updateMatrixWorld();sc.updateMatrixWorld(true);
+ const frameBefore=JSON.stringify(S);
+ const center=sc2(on);
+ talk={t:pair[1],i:0,n:9,a:.2,hot:1};
+ sfx=[{s:1,x:0,y:0,a:0,d:1},{t:'破招！',s:1,x:center.x,y:center.y,a:.2,d:1,z:MW()*.12,r:.04,c:'#ffd466'}];
+ hud(0);
+ verify(targetAreas.some(p=>p.gold)&&bubbleArea,'gold ring '+JSON.stringify([targetAreas.length,center,!!bubbleArea,on.bounty,!!on.free,!!frm,mode,S.st]));
+ verify(!crowding(bubbleArea.x,bubbleArea.y,bubbleArea.w,bubbleArea.h,false),'bubble avoids targets');
+ verify(sfx.length===1&&sfx[0].spot,'empty stamp and visible stamp');
+ verify(frameBefore===JSON.stringify(S)&&sc2(on).x===center.x&&sc2(on).y===center.y,'unchanged hit');
+ again();
+ const frames=(ms,n)=>{for(let i=0;i<n;i++)watchFrames(ms)};
+ const size=[$("h").width,$("h").height,W,H],game=JSON.stringify(S);
+ clearSample();frames(50,20);frames(16,64);
+ verify(!rendering.level,'short slowdown');
+ S.st='wind';frames(50,40);
+ verify(!rendering.level,'do not resize during attack');
+ S.st='talk';frames(50,60);
+ verify(rendering.level===2&&R.getPixelRatio()===Math.min(1,dpr),'low resolution');
+ for(let i=0;i<80;i++)drop(V(),V(1,1),i%2?'#ff0000':'#ffffff',3);
+ parts(.01);
+ verify(dropMesh.count===48&&dropMesh.instanceColor.array.length===dropLimit*3,'batch limit');
+ parts(2);
+ verify(!dropMesh.visible&&!dropCount,'batch freed');
+ frames(16,63*14);
+ verify(!rendering.level&&R.getPixelRatio()===Math.min(dpr,1.8),'restored');
+ verify(JSON.stringify([$("h").width,$("h").height,W,H])===JSON.stringify(size)&&JSON.stringify(S)===game,'render only');
+ drop(V(),V(),'#dd2222',1);parts(.01);again();
+ verify(!dropMesh.visible&&!dropCount,'clear on restart');
+}
 """
 
 
@@ -381,7 +459,7 @@ def main():
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader"])
-        page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True)
+        page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, device_scale_factor=2)
         page.route("**/*", serve)
         page.goto(ORIGIN)
         page.locator("#gr").tap()
@@ -390,7 +468,7 @@ def main():
             page.evaluate("""k=>{__t.go(k==='top2'?'top':k);if(k==='top2')__t.form2()}""", k)
             page.wait_for_function("__t.vOn() && __t.vRdy() && __t.VB[__t.cur]?.filter(Boolean).length===__t.VX.N[__t.cur]")
             page.evaluate("__t.check()")
-            print(k, "配音配對、改口、記仇、戰況、手勢、評語、語音時機、稀有照片、偷懶、再戰、假笑、補妝、場景、歪章和架擋後動作通過", flush=True)
+            print(k, "配音配對、改口、記仇、戰況、手勢、評語、語音時機、稀有照片、偷懶、再戰、假笑、補妝、場景、聲量、話題、金圈位置、粒子、畫質、歪章和架擋後動作通過", flush=True)
         page.unroute_all(behavior="wait")
         browser.close()
 

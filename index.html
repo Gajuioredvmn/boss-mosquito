@@ -509,6 +509,62 @@ function watchFrames(ms){
 const rs=()=>{W=innerWidth;H=innerHeight;dpr=Math.min(2,devicePixelRatio||1);clearSample();topInset=parseFloat(getComputedStyle(document.documentElement).paddingTop)||0;R.setPixelRatio(sceneRatio());R.setSize(W,H,false);h.width=W*dpr;h.height=H*dpr;cam.aspect=W/H;const t=Math.tan(20*Math.PI/180);DZ=Math.max(5.05/(2*t*cam.aspect),7.7/(2*t));cam.updateProjectionMatrix()};
 // ===== 聲音 =====
 let A,NB,buse={},mBus=0,mixOut;
+// ——— iPhone 的聲音 ———
+// 靜音鍵：Safari 預設把網頁遊戲的聲音當成鈴聲那一類，側邊靜音鍵一開就整個沒聲音。改成跟影片同一類（playback）就不受影響。
+//   遊戲裡按了「全部靜音」就讓出來，不佔住別的 App 正在放的音樂。沒有 audioSession 的舊 iPhone，改放一段沒聲音的 <audio>，效果一樣。
+// 卡死：切出去、鎖螢幕、接電話再回來，聲音裝置有時停在 interrupted，有時寫著 running 但其實不出聲。
+//   所以離開就先停住；iPhone 回來之後，手指第一下整組重開（aStale）。其他手機只在時間真的不走了（aDead）或叫不醒的時候才重開。
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+let aHush=null,aStale=0,aDead=0,aSeen=-1,aClk=0,aAsk=0;
+function aRoute(){
+ if(!IOS)return;
+ const on=!VOL.x&&!document.hidden;
+ try{
+  const q=navigator.audioSession;
+  if(q){const t=VOL.x?'ambient':'playback';if(q.type!==t)q.type=t;return}
+ }catch{}
+ try{
+  if(!aHush){
+   const n=4000,b=new DataView(new ArrayBuffer(44+n)),w=(o,t)=>[...t].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));
+   w(0,'RIFF');b.setUint32(4,36+n,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,8000,true);b.setUint32(28,8000,true);b.setUint16(32,1,true);b.setUint16(34,8,true);w(36,'data');b.setUint32(40,n,true);
+   for(let i=0;i<n;i++)b.setUint8(44+i,128);
+   aHush=new Audio(URL.createObjectURL(new Blob([b.buffer],{type:'audio/wav'})));aHush.loop=true;aHush.setAttribute('playsinline','');aHush.disableRemotePlayback=true;
+  }
+  if(!on)aHush.pause();else if(aHush.paused)aHush.play()?.catch?.(()=>{});
+ }catch{}
+}
+// 手指碰到的當下問一次：現在這組還救得回來嗎
+function aStuck(){
+ if(aStale||aDead||A.state==='closed')return true;
+ if(A.state==='running'){aAsk=0;return false}
+ const n=performance.now();if(!aAsk){aAsk=n;return false}
+ return n-aAsk>700;
+}
+// 舊的整組丟掉。解好的錄音跟裝置無關，不用重新下載。
+function aFresh(){
+ const old=A;
+ try{roomOff();storyStop();previewOff();vStop()}catch{}
+ A=null;buse={};mixOut=null;bz=null;stageMix=null;for(const k in detailGains)delete detailGains[k];
+ aStale=aDead=aAsk=aClk=0;aSeen=-1;
+ try{old.onstatechange=null;old.close()?.catch?.(()=>{})}catch{}
+}
+// 每格看一眼時間有沒有在走；1.5 秒沒動就先自己停一下再開，還是不行就等手指
+function aWatch(rd){
+ if(!A||document.hidden||A.state!=='running'){aClk=0;aSeen=-1;return}
+ if(A.currentTime!==aSeen){aSeen=A.currentTime;aClk=0;aDead=0;return}
+ if((aClk+=rd)<1.5||aDead)return;
+ vStop();aDead=1;
+ try{const q=A;q.suspend().then(()=>q===A&&!document.hidden&&q.resume()).catch(()=>{})}catch{}
+}
+function aAway(){
+ aRoute();if(aHush)aHush.pause();
+ if(A&&A.state==='running')try{A.suspend()?.catch?.(()=>{})}catch{}
+}
+function aBack(){
+ if(!A)return;
+ if(IOS){aStale=1;return}
+ if(A.state!=='running')try{A.resume()?.catch?.(()=>{})}catch{}
+}
 // 巴掌、低音和人聲有時落在同一拍。低於 0.68 原樣通過，高峰柔和地收在 0.96。
 // 先縮到四分之一，讓 WaveShaper 的輸入範圍也能容納幾條聲軌相加的瞬間。
 function mixInput(){
@@ -564,7 +620,7 @@ function balanceEffects(){
  }
  return focus;
 }
-const bus=k=>buse[k]||(buse[k]=A.createGain(),buse[k].gain.value=volG(k),buse[k].connect(mixInput()),buse[k]),sB=()=>impactRoute?detailBus('hit'):bus(mBus?'m':'s'),au=()=>{try{A=A||new(window.AudioContext||webkitAudioContext)();A.resume()}catch{}};
+const bus=k=>buse[k]||(buse[k]=A.createGain(),buse[k].gain.value=volG(k),buse[k].connect(mixInput()),buse[k]),sB=()=>impactRoute?detailBus('hit'):bus(mBus?'m':'s'),au=()=>{aRoute();try{if(A&&aStuck())aFresh();A=A||new(window.AudioContext||webkitAudioContext)();A.resume()?.catch?.(()=>{})}catch{}};
 const tn=(f,f2,d,v=.2,ty='sine',t=0)=>{if(!A)return;const o=A.createOscillator(),e=A.createGain(),n=A.currentTime+t;o.type=ty;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),n+d);e.gain.setValueAtTime(v,n);e.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(e).connect(sB());o.start(n);o.stop(n+d)};
 const ns=(v,d,f,q=.8,t=0,ty='bandpass')=>{if(!A)return;if(!NB){NB=A.createBuffer(1,A.sampleRate,A.sampleRate);const b=NB.getChannelData(0);for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1}const o=A.createBufferSource(),e=A.createGain(),b=A.createBiquadFilter(),n=A.currentTime+t;b.type=ty;b.frequency.value=f;b.Q.value=q;o.buffer=NB;e.gain.setValueAtTime(v,n);e.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(b).connect(e).connect(sB());o.start(n,Math.random()*.5);o.stop(n+d)};
 const PA=k=>playImpact(()=>{const r=.92+Math.random()*.16;ns(.83,.035,3400*r,.5);ns(.68,.11,1500*r,.7,.004);ns(.53,.2,620*r,.8,.01);tn(210*r,58,.16,.56+k*.23);tn(1100*r,300,.03,.23,'square');if(k>.6){tn(80,30,.5,.6,'sine',.02);ns(.38,.5,240,.6,.03)}});
@@ -939,7 +995,7 @@ const VC="#%()*+,-./0123456789:;=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_abcdefghijklmn
 // 第 0 包最小，開場漫畫和每一種話都有，七個人的在標題畫面就先下載，到了才開演；其他包邊玩邊載，載到了才會抽到裡面的句子。所以講出來的每一句都有聲音
 const vd=(k,c,i=0)=>VX[k][c][i][2],OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext,VB={},VF={},VD={};let vo=null,vKp=[],thT=0,cryN=0,vRun=0,vBad=0,vHd=0,wtF=null,wtK='',wtT=0;
 const voiceRole=id=>id.replace(/\d+$/,'');
-const vHas=(k,e)=>!!(VB[k]&&VB[k][e[1]/1000|0]),vRdy=(k=cur)=>!!(VB[k]&&VB[k][0]&&VB.npc&&VB.npc[0]),vOn=()=>!!A&&A.state==='running',
+const vHas=(k,e)=>!!(VB[k]&&VB[k][e[1]/1000|0]),vRdy=(k=cur)=>!!(VB[k]&&VB[k][0]&&VB.npc&&VB.npc[0]),vOn=()=>!!A&&A.state==='running'&&!aStale&&!aDead,
  // 解開：只解用得到的人
  vOpen=id=>{const k=voiceRole(id),i=+id.slice(k.length),f=VF[id];if(!vKp.includes(k)||!(f instanceof ArrayBuffer)||VB[k]&&VB[k][i]||VD[id])return VD[id];return VD[id]=new Promise((y,n)=>{let o;try{o=new OAC(1,1,32000)}catch{o=new OAC(1,1,44100)}const p=o.decodeAudioData(i?f:f.slice(0),y,n);p&&p.catch&&p.catch(n)}).then(b=>{
   // 每一包開頭有一聲記號（第 0.1 秒），有的手機解開 mp3 會多一小段空白，用它對時間
@@ -949,7 +1005,7 @@ const vHas=(k,e)=>!!(VB[k]&&VB[k][e[1]/1000|0]),vRdy=(k=cur)=>!!(VB[k]&&VB[k][0]
  // 記憶體裡只留用得到的人
  vKeep=(...a)=>{vKp=a=a.filter(Boolean);for(const k in VB)if(!a.includes(k)){delete VB[k];for(let i=1;i<VX.N[k];i++)if(VF[k+i]===2)VF[k+i]=0}a.forEach(k=>vOpen(k+0)?.catch(()=>{VF[k+0]=0;vPump()}));vPump()},
  // 聲音到了才做 f（通常早就到了；最多等 8 秒，網路斷了就直接開始）
- vWait=(f,k=cur)=>{if(vRdy(k)&&vOn()){wtF=null;f();return}wtF=f;wtK=k;wtT=0;vPump()},vTick=rd=>{vHd=vOn()&&vRdy()?0:vHd+rd;if(wtF&&((wtT+=rd)>8||vRdy(wtK)&&(vOn()||wtT>1.2)||vBad>2&&wtT>1)){const f=wtF;wtF=null;f()}},
+ vWait=(f,k=cur)=>{if(vRdy(k)&&vOn()){wtF=null;f();return}wtF=f;wtK=k;wtT=0;vPump()},vTick=rd=>{aWatch(rd);vHd=vOn()&&vRdy()?0:vHd+rd;if(wtF&&((wtT+=rd)>8||vRdy(wtK)&&(vOn()||wtT>1.2)||vBad>2&&wtT>1)){const f=wtF;wtF=null;f()}},
  vLat=()=>Math.min(.3,A.outputLatency||A.baseLatency||0),
  vStop=(f=.03)=>{const v=vo;vo=null;if(!v||!A)return;balanceEffects();returnLine(v);const n=A.currentTime;try{v.q.gain.cancelScheduledValues(n);v.q.gain.setTargetAtTime(0,n,f/3);v.s.stop(n+f*1.6)}catch{}},
  // g 音量、r 快慢（慢動作用）、t 晚幾秒、far 越飛越遠、lp 隔著玻璃
@@ -3639,9 +3695,9 @@ const mut=c=>{if(!VX[cur].mm||!vRdy()||!vOn()||vo)return 0;c=c||(q=>q<.64?'mm':q
  slip=()=>{slN=S.ph;const e=say_('sl'),d=e[2]+.6;S.at=Math.max(S.at,d);S.sn=Math.max(S.sn,d);S.pn=Math.max(S.pn,d);if(!S.bs)S.bT=Math.max(S.bT,d);mmL=1;speak(e,.35,0,{c:'sl'});talkT=rr(.4,.8)},
  // 輪到他開口：講一句有泡泡的台詞，還是碎念一段（剛碎念過就多半講台詞）
  chat=()=>{if(mode==='play'&&comeback?.show.cue)return;if(mode==='play'&&S.ph&&slN<S.ph&&!S.pk&&VX[cur].sl&&(!VB[cur]||VX[cur].sl.some(e=>vHas(cur,e)))){slip();return}const c=mmC,taunt=!c&&(banterLine()||boastLine()),d=taunt?0:c||rnd()<(mmL?.28:.62)?mut(c):0;mmC='';mmL=d?1:0;if(d)talkT=rr(.15,.4);else{speak(taunt||say_(mode==='play'&&dst>1&&rnd()<.2?'sw':CH.k==='top2'?'s2':'say'),.3,0,{c:'s'});talkT=rr(.25,.7)}};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){roomOff();storyStop();previewOff();vStop()}else if(A&&!vOn())try{A.resume()}catch{}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){roomOff();storyStop();previewOff();vStop();aAway()}else aBack()});
 // iPhone 要等手指放開才准出聲
-for(const t of['touchend','pointerup','click'])addEventListener(t,()=>{if(!vOn())au()},true);
+for(const t of['touchend','pointerup','click'])addEventListener(t,()=>{if(!vOn())au();else aRoute()},true);
 // 標題畫面還沒碰過：瀏覽器不准出聲，所以他不開口，掛一張牌子；按了開始聲音還沒到：他在清喉嚨
 const vTag=m=>{const w8=wtF&&wtT>.35;if(!w8&&!(mode==='title'&&!vOn()))return;const t=w8?'等一下，他在清喉嚨':'點一下，他才肯開口',ld=W>H,z=Math.min(21,m*.05)*(mode==='title'&&!w8?.8:1),NZ=t.length*z,w=NZ+z*(w8?3.2:3.5),hh=z*2.3,x=ld?Math.min(W-w*.54-6,W*.5+HC().r*1.5+w*.5):mode==='title'?w*.56+8:W*.53,y=ld?H*.3:mode==='title'?(parseFloat(getComputedStyle(document.documentElement).paddingTop)||0)+Math.min(W*.136,84)*1.12+13+hh*.62:Math.max(104,H*.145),b=w8?0:Math.sin(T*4)*z*.12;g.save();g.translate(x,y+b);g.rotate(-.035);poly([[-w*.5,-hh*.46],[w*.5,-hh*.52],[w*.49,hh*.5],[-w*.505,hh*.46]],w8?'#fffdf6':'#ffd466',INK,z*.3);tx(t,w8?-z*.75:z*.95,z*.05,z,INK,0,0,NF);if(w8)for(let i=0;i<3;i++){g.fillStyle='#e0162b';g.beginPath();g.arc(NZ*.5+z*(.05+i*.55),z*.32-Math.max(0,Math.sin(T*9-i*.9))*z*.55,z*.17,0,7);g.fill()}
  else{const q=-w*.5+z*1.25;g.fillStyle=g.strokeStyle='#e0162b';g.lineJoin=g.lineCap='round';g.lineWidth=z*.16;g.beginPath();for(const[a,c]of[[-.55,-.24],[-.2,-.24],[.2,-.6],[.2,.6],[-.2,.24],[-.55,.24]])g.lineTo(q+a*z,c*z);g.closePath();g.fill();g.stroke();for(let i=0;i<2;i++){g.globalAlpha=.35+.65*Math.max(0,Math.sin(T*6-i*1.1));g.beginPath();g.arc(q+z*.22,0,z*(.42+i*.32),-.75,.75);g.stroke()}}g.restore()};
@@ -6637,7 +6693,7 @@ function previewOff(){
  try{const t=A.currentTime;v.q.gain.cancelScheduledValues(t);v.q.gain.setTargetAtTime(0,t,.003);v.s.stop(t+.012)}catch{}
 }
 let pvw=null,VOL={v:100,s:100,m:100,x:0};try{Object.assign(VOL,JSON.parse(localStorage.slapVol||'{}'))}catch{}
-const volG=k=>VOL.x?0:(VOL[k]/100)**1.6,volSet=()=>{balanceEffects();for(const k in buse)buse[k].gain.setTargetAtTime(volG(k),A.currentTime,.02);try{localStorage.slapVol=JSON.stringify(VOL)}catch{}},volTry=k=>{previewOff();if(k==='s')PA(.5);else if(k==='m')[43,50,55,62].forEach((n,i)=>{mBus=1;tn(hz(n+12),hz(n+12),.16,.3,'triangle',i*.12);mBus=0});else{vStop(.009);const e=VX[cur].mm.find(e=>vHas(cur,e)&&okW(e))||VX[cur].thx.find(e=>vHas(cur,e)&&okW(e));pvw=e?vPlay(cur,e,{x:1,t:.016}):null}},
+const volG=k=>VOL.x?0:(VOL[k]/100)**1.6,volSet=()=>{aRoute();balanceEffects();for(const k in buse)buse[k].gain.setTargetAtTime(volG(k),A.currentTime,.02);try{localStorage.slapVol=JSON.stringify(VOL)}catch{}},volTry=k=>{previewOff();if(k==='s')PA(.5);else if(k==='m')[43,50,55,62].forEach((n,i)=>{mBus=1;tn(hz(n+12),hz(n+12),.16,.3,'triangle',i*.12);mBus=0});else{vStop(.009);const e=VX[cur].mm.find(e=>vHas(cur,e)&&okW(e))||VX[cur].thx.find(e=>vHas(cur,e)&&okW(e));pvw=e?vPlay(cur,e,{x:1,t:.016}):null}},
  volH=()=>Object.keys(VOLN).map(k=>`<label class="vl"><span>${VOLN[k]}</span><span class="vb" style="--v:${VOL[k]/100}"><u></u>${MQ}<input type="range" min="0" max="100" step="5" value="${VOL[k]}" data-v="${k}" aria-label="${VOLN[k]}音量"></span></label>`).join('')+`<div class="bt"><button type="button" data-a="mute" aria-pressed="${!!VOL.x}">${VOL.x?'已經全部靜音':'全部靜音'}</button></div>`;
 // ——— 紀錄代碼：八個人各贏幾次＋看過哪些前情，換成 13 個字 ———
 const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ',bitN=(o,v,n)=>{for(let i=n-1;i>=0;i--)o.push(v>>i&1)},crc=b=>{let c=0x1d3;for(const x of b){c=(c<<1|x)^(c&256?0x12f:0);c&=511}return c},
@@ -6656,7 +6712,7 @@ const vAll=()=>[...HDI,'fam','npc'].flatMap(k=>Array.from({length:VX.N[k]},(_,i)
 if(SWOK){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(offSeed,4000)).catch(()=>{})}
 // ——— 面板：t 設定（選單）、p 暫停（打到一半） ———
 const offTx=()=>offN>=1?'全部都存好了，沒訊號也可以玩。':offP?`正在存，${Math.round(offN*100)}%`:'玩過的已經自動存起來。想連沒玩過的一起存，按下面這顆，大約 57 MB。',
- stOn=m=>{if(m==='t'){vStop(.009);talk=null}stM=m;const c=codeOut();$('s').innerHTML=`<div class="sp">${m==='p'?'<h2>暫停</h2>':'<h2>設定</h2><button type="button" class="tg x" data-a="ok">關掉</button>'}${m==='p'?`<p>${cdOf(CH.k).n}在旁邊等你。</p>`:''}<div class="c1">${volH()}</div><div class="c2">${m==='p'?'<div class="bt"><button type="button" class="rd" data-a="ok">繼續打</button><button type="button" data-a="re">這場重打</button><button type="button" data-a="home">回主選單</button></div>':`<h3>換手機</h3><p>抄下這組代碼，在新手機貼上，打贏過誰就接回來。照片帶不走。</p><div class="cc bt"><output>${c}</output><button type="button" data-a="cp">複製</button></div><div class="cc bt"><input type="text" placeholder="貼上舊的代碼" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" aria-label="舊的代碼"><button type="button" data-a="in">接回來</button></div><small id="cm" role="status"></small>${SWOK?`<h3>沒網路也能玩</h3><p id="of">${offTx()}</p><div class="br" id="ob" style="--v:${offN}"${offN>=1||!offP?' hidden':''}><i></i></div><div class="bt">${offN<1?'<button type="button" data-a="off">全部存起來</button>':''}${bip?'<button type="button" data-a="app">放到手機桌面</button>':''}</div>${bip?'':'<p>想從桌面直接打開：用瀏覽器的分享或選單，選「加入主畫面」。</p>'}`:''}`}</div></div>`;$('s').hidden=false;$('s').scrollTop=0},
+ stOn=m=>{if(m==='t'){vStop(.009);talk=null}stM=m;const c=codeOut();$('s').innerHTML=`<div class="sp">${m==='p'?'<h2>暫停</h2>':'<h2>設定</h2><button type="button" class="tg x" data-a="ok">關掉</button>'}${m==='p'?`<p>${cdOf(CH.k).n}在旁邊等你。</p>`:''}<div class="c1">${volH()}${IOS?'<p class="ih">沒聲音的話，按手機側邊的音量鍵調大聲。</p>':''}</div><div class="c2">${m==='p'?'<div class="bt"><button type="button" class="rd" data-a="ok">繼續打</button><button type="button" data-a="re">這場重打</button><button type="button" data-a="home">回主選單</button></div>':`<h3>換手機</h3><p>抄下這組代碼，在新手機貼上，打贏過誰就接回來。照片帶不走。</p><div class="cc bt"><output>${c}</output><button type="button" data-a="cp">複製</button></div><div class="cc bt"><input type="text" placeholder="貼上舊的代碼" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" aria-label="舊的代碼"><button type="button" data-a="in">接回來</button></div><small id="cm" role="status"></small>${SWOK?`<h3>沒網路也能玩</h3><p id="of">${offTx()}</p><div class="br" id="ob" style="--v:${offN}"${offN>=1||!offP?' hidden':''}><i></i></div><div class="bt">${offN<1?'<button type="button" data-a="off">全部存起來</button>':''}${bip?'<button type="button" data-a="app">放到手機桌面</button>':''}</div>${bip?'':'<p>想從桌面直接打開：用瀏覽器的分享或選單，選「加入主畫面」。</p>'}`:''}`}</div></div>`;$('s').hidden=false;$('s').scrollTop=0},
  stOff=()=>{previewOff();$('s').hidden=true;$('s').innerHTML='';if(pau===1){pau=2;pauT=1.35;pauN=0}};let pauN=0;
 $('gr').onclick=()=>{au();stOn('t');if(SWOK)offChk().then(()=>{if(stM==='t'&&$('of')){$('of').textContent=offTx();if(offN>=1){const b=$('s').querySelector('[data-a=off]');b&&b.remove()}}})};
 $('s').oninput=e=>{const k=e.target.dataset.v;if(!k)return;VOL[k]=+e.target.value;VOL.x=0;e.target.parentNode.style.setProperty('--v',VOL[k]/100);const b=$('s').querySelector('[data-a=mute]');b.textContent='全部靜音';b.setAttribute('aria-pressed','false');volSet()};
